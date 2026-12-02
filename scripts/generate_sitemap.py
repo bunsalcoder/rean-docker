@@ -56,16 +56,8 @@ CONTENT_LASTMOD_PATHS = (
 )
 
 
-def content_lastmod() -> str:
-    """Stable lastmod from the latest content commit (or SOURCE_DATE_EPOCH).
-
-    Using date.today() or file mtimes made CI's dirty-tree check fail on a later
-    calendar day even when no content changed. Git commit time does not.
-    The check and Pages jobs fetch full history so this is not the shallow HEAD.
-    """
-    if epoch := os.environ.get("SOURCE_DATE_EPOCH", "").strip():
-        return datetime.fromtimestamp(int(epoch), tz=timezone.utc).date().isoformat()
-
+def _git_content_lastmod() -> str | None:
+    """UTC date of the latest commit that touched content paths, if git works."""
     try:
         result = subprocess.run(
             ["git", "log", "-1", "--format=%ct", "--", *CONTENT_LASTMOD_PATHS],
@@ -75,12 +67,47 @@ def content_lastmod() -> str:
             text=True,
         )
     except OSError:
-        result = None
-    stamp = (result.stdout or "").strip() if result and result.returncode == 0 else ""
+        return None
+    stamp = (result.stdout or "").strip() if result.returncode == 0 else ""
     if stamp.isdigit():
         return datetime.fromtimestamp(int(stamp), tz=timezone.utc).date().isoformat()
+    return None
 
-    return date.today().isoformat()
+
+def _content_paths_dirty() -> bool:
+    """True when content paths differ from HEAD (staged or unstaged)."""
+    try:
+        result = subprocess.run(
+            ["git", "status", "--porcelain", "--", *CONTENT_LASTMOD_PATHS],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return False
+    return bool((result.stdout or "").strip()) if result.returncode == 0 else False
+
+
+def content_lastmod() -> str:
+    """Stable lastmod from the latest content commit (or SOURCE_DATE_EPOCH).
+
+    Using date.today() or file mtimes made CI's dirty-tree check fail on a later
+    calendar day even when no content changed. Git commit time does not.
+    The check and Pages jobs fetch full history so this is not the shallow HEAD.
+
+    When content paths are dirty, also take today's UTC date so `make sitemap`
+    before a content commit writes the same lastmod CI will see after that
+    commit (avoids a follow-up sitemap-only commit).
+    """
+    if epoch := os.environ.get("SOURCE_DATE_EPOCH", "").strip():
+        return datetime.fromtimestamp(int(epoch), tz=timezone.utc).date().isoformat()
+
+    git_date = _git_content_lastmod()
+    today = datetime.now(timezone.utc).date().isoformat()
+    if _content_paths_dirty():
+        return max(git_date, today) if git_date else today
+    return git_date or today
 
 
 def url_entry(
