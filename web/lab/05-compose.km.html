@@ -50,10 +50,10 @@
       <p class="static-reader-hint">Checklist និងវឌ្ឍនភាពធ្វើសមកាលនៅអ្នកអានអន្តរកម្ម (និងនៅទំព័រនេះពេល JavaScript បើក).</p>
       <div class="md-body" data-checklist-scope="lab:05-compose">
 <h2>កម្រិត</h2>
-<p><strong>ថ្នាក់កណ្តាល។</strong> Compose ពហុសេវាបន្ទាប់ពី env files (Lab 04)។<br>អ្នកគួរស្គាល់ការបង្កើត image សេវាតែមួយរួច (Lab 03)។</p>
+<p><strong>ថ្នាក់កណ្តាល។</strong> Compose ដែលមានច្រើន service បន្ទាប់ពី env file ក្នុង Lab 04។ អ្នកគួរស្គាល់ការបង្កើត image សម្រាប់ service តែមួយរួចហើយ (Lab 03)។</p>
 <h2>គោលដៅ</h2>
-<p>Run កម្មវិធីពហុ container ជាមួយ service DNS, volumes, healthchecks និង config ពី <code>.env</code> (Lab 04)។</p>
-<p><strong>ជំនួយស្រេចចិត្ត:</strong> <code>./run.sh</code> បើក stack ហើយ curl <code>/health</code>។ ចូលចិត្តវាយពាក្យបញ្ជាពី README ដោយខ្លួនឯងលើកដំបូង។</p>
+<p>រត់ app ដែលមានច្រើន container ជាមួយ service DNS, volume, healthcheck និង config ពី <code>.env</code> (Lab 04)។</p>
+<p><strong>ជំនួយស្រេចចិត្ត៖</strong> <code>./run.sh</code> បើក stack ហើយ curl <code>/health</code>។ ចូលចិត្តវាយពាក្យបញ្ជាពី README ដោយខ្លួនឯងលើកដំបូង។</p>
 <h2>ជំហាន</h2>
 <pre><code class="language-bash">cd labs/05-compose
 
@@ -72,13 +72,13 @@ curl http://127.0.0.1:3000/health
 <details class="md-callout md-callout-expected">
 <summary class="md-callout-title">លទ្ធផលដែលរំពឹងទុក</summary>
 <div class="md-callout-body">
-<p><code>/health</code> បៃតងពេល Postgres និង Redis healthy។ <code>/</code> JSON មាន <code>hits</code> (Redis) និង <code>dbTime</code> (Postgres); <code>hits</code> កើនពេល refresh។</p>
+<p><code>/health</code> បៃតងពេល Postgres និង Redis healthy។ JSON របស់ <code>/</code> មាន <code>hits</code> (Redis) និង <code>dbTime</code> (Postgres)។ <code>hits</code> កើនពេលអ្នក refresh។</p>
 </div>
 </details>
 <details class="md-callout md-callout-error">
 <summary class="md-callout-title">កំហុសទូទៅ</summary>
 <div class="md-callout-body">
-<p><code>error while interpolating … POSTGRES_PASSWORD</code> ឬ env ទទេ — ភ្លេច <code>cp .env.example .env</code> (ឬឯកសារទទេ)។ Compose មិនបង្កើតតម្លៃទាំងនោះឱ្យអ្នកទេ។</p>
+<p><code>error while interpolating … POSTGRES_PASSWORD</code> ឬ env ទទេ មានន័យថាអ្នកភ្លេច <code>cp .env.example .env</code> ឬឯកសារទទេ។ Compose មិនបង្កើតតម្លៃទាំងនោះឱ្យអ្នកទេ។</p>
 </div>
 </details>
 <p>ពាក្យបញ្ជាមានប្រយោជន៍៖</p>
@@ -91,26 +91,26 @@ docker compose down -v     # DELETE database volume
 <p>បើអ្នកប្ដូរ <code>POSTGRES_USER</code> / <code>POSTGRES_DB</code> ក្នុង <code>.env</code> សូមប្រើឈ្មោះនោះក្នុង <code>psql</code> ជំនួស <code>rean</code>។</p>
 <h2>គំនិតសំខាន់ដែលត្រូវសង្កេត</h2>
 <ol>
-<li>Hostname <code>db</code> និង <code>redis</code> ដំណើរការ <strong>នៅក្នុង</strong> Compose network។</li>
-<li><code>depends_on</code> + <code>service_healthy</code> រង់ចាំរហូត Postgres <strong>និង</strong> Redis ទទួល connections។</li>
-<li>Named volume <code>pgdata</code> នៅរស់បន្ទាប់ពី <code>docker compose down</code> (លុះត្រាតែ <code>-v</code>)។</li>
+<li>Hostname <code>db</code> និង <code>redis</code> ដំណើរការ <strong>នៅក្នុង</strong> network របស់ Compose។</li>
+<li><code>depends_on</code> បូក <code>service_healthy</code> រង់ចាំរហូត Postgres <strong>និង</strong> Redis ទទួល connection។</li>
+<li>Named volume <code>pgdata</code> នៅរស់បន្ទាប់ពី <code>docker compose down</code> លុះត្រាតែប្រើ <code>-v</code>។</li>
 <li>Password ស្ថិតក្នុង <code>.env</code> មិនមែនជាតួអក្សរក្នុង <code>compose.yaml</code>។ Compose interpolate <code>${POSTGRES_PASSWORD}</code> ពេលចាប់ផ្ដើម។</li>
-<li><code>DATABASE_URL</code> នៅតែត្រូវផ្គុំពី variables ទាំងនោះ។ រត់ <code>docker compose config</code> អ្នកនឹងឃើញ URL រួម password។ នោះហើយជាហេតុ production ចូលចិត្ត Docker secrets ឬ vault មិនមែន connection string នៅក្នុងលទ្ធផល Compose។</li>
-<li>API publish ជា <code>127.0.0.1:${PORT}:3000</code> — curl បានលើម៉ាស៊ីននេះ មិនផ្សព្វផ្សាយលើគ្រប់ host interface។</li>
-<li>API <code>Dockerfile</code> pin <code>FROM node:22-alpine@sha256:…</code> ដើម្បីឱ្យ CRITICAL scan ក្នុង CI reproducible។ <code>postgres:16-alpine</code> / <code>redis:7-alpine</code> នៅតែ <strong>floating series tags</strong> ក្នុង Compose ដើម្បីឱ្យ file ងាយចូល។ Lab 13 (និងជំពូក 15) pin digests ទាំងនោះសម្រាប់ supply-chain — កុំយក Compose file នេះធ្វើ production template។</li>
+<li><code>DATABASE_URL</code> នៅតែត្រូវផ្គុំពី variables ទាំងនោះ។ រត់ <code>docker compose config</code> រួចអ្នកនឹងឃើញ URL រួម password។ នោះហើយជាហេតុដែល production ចូលចិត្ត Docker secrets ឬ vault មិនមែន connection string ក្នុងលទ្ធផល Compose។</li>
+<li>API ផ្សាយជា <code>127.0.0.1:${PORT}:3000</code>។ Curl បានលើម៉ាស៊ីននេះ តែមិនផ្សាយលើគ្រប់ interface របស់ host។</li>
+<li>API <code>Dockerfile</code> pin <code>FROM node:22-alpine@sha256:…</code> ដើម្បីឱ្យ CRITICAL scan ក្នុង CI reproducible។ <code>postgres:16-alpine</code> / <code>redis:7-alpine</code> នៅតែ <strong>floating series tags</strong> ក្នុង Compose ដើម្បីឱ្យ file ងាយចូល។ Lab 13 និងជំពូក 15 pin digests ទាំងនោះសម្រាប់ supply chain។ កុំយក Compose file នេះធ្វើ production template។</li>
 </ol>
 <aside class="md-callout md-callout-pitfall" role="note">
 <div class="md-callout-body">
 <p class="md-callout-title">អន្ទាក់</p>
-<p>password មាន <code>@</code>, <code>:</code>, <code>/</code>, ឬ <code>#</code> បំបែក <code>DATABASE_URL</code> interpolation — រក្សា lab password សាមញ្ញ ឬ URL-encode / ផ្ញើ <code>POSTGRES_*</code> ដាច់ដោយឡែក ជំនួស URL មួយ។</p>
+<p>Password ដែលមាន <code>@</code>, <code>:</code>, <code>/</code> ឬ <code>#</code> បំបែក <code>DATABASE_URL</code> interpolation។ រក្សា lab password សាមញ្ញ ឬ URL-encode / ផ្ញើ <code>POSTGRES_*</code> ដាច់ដោយឡែក ជំនួស URL មួយ។</p>
 </div>
 </aside>
 <h2>លក្ខខណ្ឌជោគជ័យ</h2>
 <ul>
 <li><input disabled="" type="checkbox"> អ្នក copy <code>.env.example</code> → <code>.env</code> មុន <code>up</code></li>
-<li><input disabled="" type="checkbox"> Services ទាំងបី up</li>
+<li><input disabled="" type="checkbox"> Service ទាំងបី up</li>
 <li><input disabled="" type="checkbox"> <code>/</code> បង្ហាញ <code>hits</code> និង <code>dbTime</code></li>
-<li><input disabled="" type="checkbox"> បន្ទាប់ពី <code>down</code> + <code>up</code> អ្នកយល់ថាទិន្នន័យកើតអ្វីជាមួយ/គ្មាន <code>-v</code></li>
+<li><input disabled="" type="checkbox"> បន្ទាប់ពី <code>down</code> + <code>up</code> អ្នកយល់ថាទិន្នន័យកើតអ្វីជាមួយ ឬគ្មាន <code>-v</code></li>
 </ul>
 <h2>បន្ទាប់</h2>
 <p>ទៅ <strong>Lab 06 — Networks</strong> ដើម្បីមើល DNS តាមឈ្មោះដោយគ្មាន Compose រួច <strong>Lab 07 — Volumes</strong> សម្រាប់ persistence ដាច់ដោយឡែក។</p>

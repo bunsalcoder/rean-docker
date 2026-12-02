@@ -2,22 +2,24 @@
 
 ## កម្រិត
 
-**ថ្នាក់កណ្តាល។** Named volumes និង persistence បន្ទាប់ពី networks (Lab 06)។
+**ថ្នាក់កណ្តាល។** Named volume និង persistence បន្ទាប់ពី networks (Lab 06)។
 
 ## គោលដៅ
 
-បង្ហាញថា named volumes រក្សាទិន្នន័យបន្ទាប់ពី container ត្រូវបានលុប។
+បង្ហាញថា named volume រក្សាទិន្នន័យបន្ទាប់ពី container ត្រូវបានលុប។
 
 ## តម្រូវការមុន
 
-- Lab 06 (networks) រួច — ស្រេចចិត្ត ប៉ុន្តែជួយសម្រាប់ Compose form
-- Docker Engine ដំណើរការ; ទំហំថាសសម្រាប់ Postgres volume តូច
+- Lab 06 (networks) រួចហើយ។ ស្រេចចិត្ត ប៉ុន្តែជួយសម្រាប់ទម្រង់ Compose
+- Docker Engine ដំណើរការ។ ត្រូវការទំហំថាសសម្រាប់ Postgres volume តូច
 
 ## ជំហាន
 
-**ជំនួយស្រេចចិត្ត:** `./run.sh`។ **Compose ស្រេចចិត្ត:** `cp .env.example .env` រួច `docker compose up -d --wait` រួច `exec` / `down` vs `down -v`។ Password នៅក្នុង `.env` (Labs 04/05) មិន hardcode ក្នុង YAML។
+**ជំនួយស្រេចចិត្ត៖** `./run.sh` បង្ហាញថា named volume នៅរស់បន្ទាប់ពី recreate (ប្រើ `.bind/` សម្រាប់ការប្រៀបធៀប bind mount)។
 
-> **Password demo-only:** ជំហាន `docker run` ខាងក្រោមប្រើ `-e POSTGRES_PASSWORD=secret` ដើម្បី copy-paste ខ្លីៗ។ នេះជា shorthand បង្រៀន — មិនមែនទម្លាប់ Lab 04/05។ ចូលចិត្ត Compose path (ឬ `--env-file .env`) ពេលចង់រក្សា secrets ចេញពី command line។
+**ទម្រង់ Compose ស្រេចចិត្ត៖** `cp .env.example .env` រួច `docker compose up -d --wait` រួច `exec` / `down` ធៀប `down -v`។ Password នៅក្នុង `.env` (Labs 04/05) មិន hardcode ក្នុង YAML។
+
+> **Password សម្រាប់ demo តែប៉ុណ្ណោះ៖** ជំហាន `docker run` ខាងក្រោមប្រើ `-e POSTGRES_PASSWORD=secret` ដើម្បី copy-paste ខ្លីៗ។ នេះជា shorthand បង្រៀន មិនមែនទម្លាប់ Lab 04/05។ ចូលចិត្តផ្លូវ Compose (ឬ `--env-file .env`) ពេលចង់រក្សា secrets ចេញពី command line។
 
 ```bash
 docker volume create lab07-pgdata
@@ -59,7 +61,7 @@ docker volume rm lab07-pgdata
 
 ## ប្រៀបធៀប bind mount
 
-នៅ Windows គ្មាន WSL សូមប្រើថតក្នុង repo (ឧ. `labs/07-volumes/.bind`) ជំនួស `/tmp`។
+នៅ Windows គ្មាន WSL សូមប្រើថតក្នុង repo (ឧទាហរណ៍ `labs/07-volumes/.bind`) ជំនួស `/tmp`។
 
 ```bash
 mkdir -p /tmp/lab07-bind
@@ -69,14 +71,14 @@ docker run --rm -v /tmp/lab07-bind:/data alpine:3.22 cat /data/note.txt
 
 ## ពិភាក្សា
 
-- Named volume vs bind mount៖ មួយណាសម្រាប់ Postgres data ក្នុង production Compose ហើយហេតុអ្វី?
+- Named volume ធៀប bind mount៖ មួយណាសម្រាប់ទិន្នន័យ Postgres ក្នុង production Compose ហើយហេតុអ្វី?
 - អ្វីនៅលើ host បន្ទាប់ពី `docker rm -f` ប៉ុន្តែមុន `docker volume rm`?
 - ហេតុអ្វីដាក់ DB password លើ `docker run` ជា shorthand បង្រៀន (មើលចំណាំខាងលើ) មិនមែនទម្លាប់ត្រូវរក្សា?
 
 ## លក្ខខណ្ឌជោគជ័យ
 
 - [ ] ទិន្នន័យនៅរស់បន្ទាប់ពីបង្កើត container ឡើងវិញ
-- [ ] អ្នកដឹងពេលណាប្រើ volume vs bind mount
+- [ ] អ្នកដឹងពេលណាប្រើ volume ធៀប bind mount
 
 ## បន្ទាប់
 

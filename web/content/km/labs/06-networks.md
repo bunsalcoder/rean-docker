@@ -2,7 +2,7 @@
 
 ## កម្រិត
 
-**ថ្នាក់កណ្តាល។** User-defined networks និង DNS បន្ទាប់ពីមូលដ្ឋាន Compose (Lab 05)។
+**ថ្នាក់កណ្តាល។** User-defined network និង DNS បន្ទាប់ពីមូលដ្ឋាន Compose (Lab 05)។
 
 ## គោលដៅ
 
@@ -10,12 +10,14 @@
 
 ## តម្រូវការមុន
 
-- Lab 05 (Compose) រួច — អ្នកបានឃើញ services និយាយតាម hostname
+- Lab 05 (Compose) រួចហើយ។ អ្នកបានឃើញ services និយាយតាម hostname
 - Docker Engine ដំណើរការ (`docker network ls` បាន)
 
 ## ជំហាន
 
-**ជំនួយស្រេចចិត្ត:** `./run.sh`។ **Compose ស្រេចចិត្ត:** `docker compose run --rm client` → `PONG`។
+**ជំនួយស្រេចចិត្ត៖** `./run.sh` រត់ demo CLI រួមទាំងការសម្អាត។
+
+**ទម្រង់ Compose ស្រេចចិត្ត** (គំនិត DNS ដូចគ្នា)៖ `docker compose run --rm client` → `PONG` រួច `docker compose down`។
 
 ```bash
 docker network create lab06-net
@@ -36,7 +38,7 @@ docker network rm lab06-net
 
 > **លទ្ធផលដែលរំពឹងទុក:** `redis-cli` ទីមួយបង្ហាញ `PONG`។ ទីពីរ (គ្មាន `--network lab06-net`) បរាជ័យដោយ name-resolution ឬ connection error។
 
-> **គន្លឹះ:** លើ user-defined network **ឈ្មោះ container** ជា DNS name ដែល siblings ប្រើ — មិនមែន `localhost` លើ host។
+> **គន្លឹះ:** លើ user-defined network **ឈ្មោះ container** ជា DNS name ដែល siblings ប្រើ។ មិនមែន `localhost` លើ host។
 
 ## ការសាកល្បង
 
@@ -51,15 +53,15 @@ docker rm -f lab06-redis && docker network rm lab06-net
 
 ## ពិភាក្សា
 
-- ហេតុអ្វី `redis-cli -h localhost` ពី sibling container បរាជ័យទោះ Redis healthy?
-- តើ default bridge និង user-defined network ខុសគ្នាយ៉ាងណាចំពោះ DNS?
+- ហេតុអ្វី `redis-cli -h localhost` ពី sibling container បរាជ័យ ទោះ Redis healthy?
+- Default bridge និង user-defined network ខុសគ្នាយ៉ាងណាចំពោះ DNS?
 - ពេលណាអ្នកបន្ថែម `--network-alias` ជំនួសការប្ដូរឈ្មោះ container?
 
 ## លក្ខខណ្ឌជោគជ័យ
 
 - [ ] `PONG` ពេលនៅលើ network ដូចគ្នា
-- [ ] អ្នកអាចពន្យល់ហេតុអ្វី `localhost` លើ host ខុសសម្រាប់ containers បងប្អូន
+- [ ] អ្នកអាចពន្យល់ថាហេតុអ្វី `localhost` លើ host ខុសសម្រាប់ containers បងប្អូន
 
 ## បន្ទាប់
 
-ទៅ **Lab 07 — Volumes** ហើយបង្ហាញថា named volumes នៅរស់បន្ទាប់ពី `docker rm`។
+ទៅ **Lab 07 — Volumes** ហើយបង្ហាញថា named volume នៅរស់បន្ទាប់ពី `docker rm`។

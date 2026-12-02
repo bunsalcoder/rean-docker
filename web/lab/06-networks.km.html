@@ -50,16 +50,17 @@
       <p class="static-reader-hint">Checklist និងវឌ្ឍនភាពធ្វើសមកាលនៅអ្នកអានអន្តរកម្ម (និងនៅទំព័រនេះពេល JavaScript បើក).</p>
       <div class="md-body" data-checklist-scope="lab:06-networks">
 <h2>កម្រិត</h2>
-<p><strong>ថ្នាក់កណ្តាល។</strong> User-defined networks និង DNS បន្ទាប់ពីមូលដ្ឋាន Compose (Lab 05)។</p>
+<p><strong>ថ្នាក់កណ្តាល។</strong> User-defined network និង DNS បន្ទាប់ពីមូលដ្ឋាន Compose (Lab 05)។</p>
 <h2>គោលដៅ</h2>
 <p>មើល Docker DNS៖ containers ទៅដល់គ្នាតាម <strong>ឈ្មោះ</strong> លើ user-defined network។</p>
 <h2>តម្រូវការមុន</h2>
 <ul>
-<li>Lab 05 (Compose) រួច — អ្នកបានឃើញ services និយាយតាម hostname</li>
+<li>Lab 05 (Compose) រួចហើយ។ អ្នកបានឃើញ services និយាយតាម hostname</li>
 <li>Docker Engine ដំណើរការ (<code>docker network ls</code> បាន)</li>
 </ul>
 <h2>ជំហាន</h2>
-<p><strong>ជំនួយស្រេចចិត្ត:</strong> <code>./run.sh</code>។ <strong>Compose ស្រេចចិត្ត:</strong> <code>docker compose run --rm client</code> → <code>PONG</code>។</p>
+<p><strong>ជំនួយស្រេចចិត្ត៖</strong> <code>./run.sh</code> រត់ demo CLI រួមទាំងការសម្អាត។</p>
+<p><strong>ទម្រង់ Compose ស្រេចចិត្ត</strong> (គំនិត DNS ដូចគ្នា)៖ <code>docker compose run --rm client</code> → <code>PONG</code> រួច <code>docker compose down</code>។</p>
 <pre><code class="language-bash">docker network create lab06-net
 
 docker run -d --name lab06-redis --network lab06-net redis:7-alpine
@@ -84,7 +85,7 @@ docker network rm lab06-net
 <aside class="md-callout md-callout-hint" role="note">
 <div class="md-callout-body">
 <p class="md-callout-title">គន្លឹះ</p>
-<p>លើ user-defined network <strong>ឈ្មោះ container</strong> ជា DNS name ដែល siblings ប្រើ — មិនមែន <code>localhost</code> លើ host។</p>
+<p>លើ user-defined network <strong>ឈ្មោះ container</strong> ជា DNS name ដែល siblings ប្រើ។ មិនមែន <code>localhost</code> លើ host។</p>
 </div>
 </aside>
 <h2>ការសាកល្បង</h2>
@@ -96,17 +97,17 @@ docker rm -f lab06-redis &amp;&amp; docker network rm lab06-net
 </code></pre>
 <h2>ពិភាក្សា</h2>
 <ul>
-<li>ហេតុអ្វី <code>redis-cli -h localhost</code> ពី sibling container បរាជ័យទោះ Redis healthy?</li>
-<li>តើ default bridge និង user-defined network ខុសគ្នាយ៉ាងណាចំពោះ DNS?</li>
+<li>ហេតុអ្វី <code>redis-cli -h localhost</code> ពី sibling container បរាជ័យ ទោះ Redis healthy?</li>
+<li>Default bridge និង user-defined network ខុសគ្នាយ៉ាងណាចំពោះ DNS?</li>
 <li>ពេលណាអ្នកបន្ថែម <code>--network-alias</code> ជំនួសការប្ដូរឈ្មោះ container?</li>
 </ul>
 <h2>លក្ខខណ្ឌជោគជ័យ</h2>
 <ul>
 <li><input disabled="" type="checkbox"> <code>PONG</code> ពេលនៅលើ network ដូចគ្នា</li>
-<li><input disabled="" type="checkbox"> អ្នកអាចពន្យល់ហេតុអ្វី <code>localhost</code> លើ host ខុសសម្រាប់ containers បងប្អូន</li>
+<li><input disabled="" type="checkbox"> អ្នកអាចពន្យល់ថាហេតុអ្វី <code>localhost</code> លើ host ខុសសម្រាប់ containers បងប្អូន</li>
 </ul>
 <h2>បន្ទាប់</h2>
-<p>ទៅ <strong>Lab 07 — Volumes</strong> ហើយបង្ហាញថា named volumes នៅរស់បន្ទាប់ពី <code>docker rm</code>។</p>
+<p>ទៅ <strong>Lab 07 — Volumes</strong> ហើយបង្ហាញថា named volume នៅរស់បន្ទាប់ពី <code>docker rm</code>។</p>
 
       </div>
       <nav class="pager static-reader-pager">

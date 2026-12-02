@@ -50,18 +50,19 @@
       <p class="static-reader-hint">Checklist និងវឌ្ឍនភាពធ្វើសមកាលនៅអ្នកអានអន្តរកម្ម (និងនៅទំព័រនេះពេល JavaScript បើក).</p>
       <div class="md-body" data-checklist-scope="lab:07-volumes">
 <h2>កម្រិត</h2>
-<p><strong>ថ្នាក់កណ្តាល។</strong> Named volumes និង persistence បន្ទាប់ពី networks (Lab 06)។</p>
+<p><strong>ថ្នាក់កណ្តាល។</strong> Named volume និង persistence បន្ទាប់ពី networks (Lab 06)។</p>
 <h2>គោលដៅ</h2>
-<p>បង្ហាញថា named volumes រក្សាទិន្នន័យបន្ទាប់ពី container ត្រូវបានលុប។</p>
+<p>បង្ហាញថា named volume រក្សាទិន្នន័យបន្ទាប់ពី container ត្រូវបានលុប។</p>
 <h2>តម្រូវការមុន</h2>
 <ul>
-<li>Lab 06 (networks) រួច — ស្រេចចិត្ត ប៉ុន្តែជួយសម្រាប់ Compose form</li>
-<li>Docker Engine ដំណើរការ; ទំហំថាសសម្រាប់ Postgres volume តូច</li>
+<li>Lab 06 (networks) រួចហើយ។ ស្រេចចិត្ត ប៉ុន្តែជួយសម្រាប់ទម្រង់ Compose</li>
+<li>Docker Engine ដំណើរការ។ ត្រូវការទំហំថាសសម្រាប់ Postgres volume តូច</li>
 </ul>
 <h2>ជំហាន</h2>
-<p><strong>ជំនួយស្រេចចិត្ត:</strong> <code>./run.sh</code>។ <strong>Compose ស្រេចចិត្ត:</strong> <code>cp .env.example .env</code> រួច <code>docker compose up -d --wait</code> រួច <code>exec</code> / <code>down</code> vs <code>down -v</code>។ Password នៅក្នុង <code>.env</code> (Labs 04/05) មិន hardcode ក្នុង YAML។</p>
+<p><strong>ជំនួយស្រេចចិត្ត៖</strong> <code>./run.sh</code> បង្ហាញថា named volume នៅរស់បន្ទាប់ពី recreate (ប្រើ <code>.bind/</code> សម្រាប់ការប្រៀបធៀប bind mount)។</p>
+<p><strong>ទម្រង់ Compose ស្រេចចិត្ត៖</strong> <code>cp .env.example .env</code> រួច <code>docker compose up -d --wait</code> រួច <code>exec</code> / <code>down</code> ធៀប <code>down -v</code>។ Password នៅក្នុង <code>.env</code> (Labs 04/05) មិន hardcode ក្នុង YAML។</p>
 <blockquote>
-<p><strong>Password demo-only:</strong> ជំហាន <code>docker run</code> ខាងក្រោមប្រើ <code>-e POSTGRES_PASSWORD=secret</code> ដើម្បី copy-paste ខ្លីៗ។ នេះជា shorthand បង្រៀន — មិនមែនទម្លាប់ Lab 04/05។ ចូលចិត្ត Compose path (ឬ <code>--env-file .env</code>) ពេលចង់រក្សា secrets ចេញពី command line។</p>
+<p><strong>Password សម្រាប់ demo តែប៉ុណ្ណោះ៖</strong> ជំហាន <code>docker run</code> ខាងក្រោមប្រើ <code>-e POSTGRES_PASSWORD=secret</code> ដើម្បី copy-paste ខ្លីៗ។ នេះជា shorthand បង្រៀន មិនមែនទម្លាប់ Lab 04/05។ ចូលចិត្តផ្លូវ Compose (ឬ <code>--env-file .env</code>) ពេលចង់រក្សា secrets ចេញពី command line។</p>
 </blockquote>
 <pre><code class="language-bash">docker volume create lab07-pgdata
 
@@ -108,21 +109,21 @@ docker volume rm lab07-pgdata
 </div>
 </aside>
 <h2>ប្រៀបធៀប bind mount</h2>
-<p>នៅ Windows គ្មាន WSL សូមប្រើថតក្នុង repo (ឧ. <code>labs/07-volumes/.bind</code>) ជំនួស <code>/tmp</code>។</p>
+<p>នៅ Windows គ្មាន WSL សូមប្រើថតក្នុង repo (ឧទាហរណ៍ <code>labs/07-volumes/.bind</code>) ជំនួស <code>/tmp</code>។</p>
 <pre><code class="language-bash">mkdir -p /tmp/lab07-bind
 echo &quot;hello&quot; &gt; /tmp/lab07-bind/note.txt
 docker run --rm -v /tmp/lab07-bind:/data alpine:3.22 cat /data/note.txt
 </code></pre>
 <h2>ពិភាក្សា</h2>
 <ul>
-<li>Named volume vs bind mount៖ មួយណាសម្រាប់ Postgres data ក្នុង production Compose ហើយហេតុអ្វី?</li>
+<li>Named volume ធៀប bind mount៖ មួយណាសម្រាប់ទិន្នន័យ Postgres ក្នុង production Compose ហើយហេតុអ្វី?</li>
 <li>អ្វីនៅលើ host បន្ទាប់ពី <code>docker rm -f</code> ប៉ុន្តែមុន <code>docker volume rm</code>?</li>
 <li>ហេតុអ្វីដាក់ DB password លើ <code>docker run</code> ជា shorthand បង្រៀន (មើលចំណាំខាងលើ) មិនមែនទម្លាប់ត្រូវរក្សា?</li>
 </ul>
 <h2>លក្ខខណ្ឌជោគជ័យ</h2>
 <ul>
 <li><input disabled="" type="checkbox"> ទិន្នន័យនៅរស់បន្ទាប់ពីបង្កើត container ឡើងវិញ</li>
-<li><input disabled="" type="checkbox"> អ្នកដឹងពេលណាប្រើ volume vs bind mount</li>
+<li><input disabled="" type="checkbox"> អ្នកដឹងពេលណាប្រើ volume ធៀប bind mount</li>
 </ul>
 <h2>បន្ទាប់</h2>
 <p>ទៅ <strong>Lab 08 — Multi-stage builds</strong> ហើយប្រៀបធៀប image ធំជាមួយ runtime image ស្ដើង។</p>
