@@ -8,7 +8,7 @@
 
 អនុវត្តទម្លាប់ជំពូក 16 បីយ៉ាងដាច់ពីការពិនិត្យសុវត្ថិភាព Lab 11៖ BuildKit cache mount, Compose Watch សម្រាប់ iteration លើ laptop និងការមើល SBOM ខ្លី។
 
-**ជំនួយស្រេចចិត្ត:** `./run.sh` គ្រប cache-mount build, config `compose.watch.yaml` និង SPDX peek។ រង្វិលជុំ Watch អន្តរកម្មនៅដៃ។ ចូលចិត្តវាយពាក្យបញ្ជាពី README ដោយខ្លួនឯងលើកដំបូង។
+**ជំនួយស្រេចចិត្ត៖** `./run.sh` គ្រប cache-mount build, config `compose.watch.yaml` និង SPDX peek។ រង្វិល Watch អន្តរកម្មនៅដៃ។ ចូលចិត្តវាយពាក្យបញ្ជាពី README ដោយខ្លួនឯងលើកដំបូង។
 
 ## ជំហាន
 
@@ -59,13 +59,13 @@ docker compose -f compose.watch.yaml down
 
 ### 3. មើល SBOM
 
-Image Trivy ដូច Lab 11 ប្រើសម្រាប់ស្កេន ទម្រង់ output ផ្សេង៖ SPDX bill of materials តូច។
+Image Trivy ដូច Lab 11 ប្រើសម្រាប់ស្កេន តែទម្រង់ output ផ្សេង៖ SPDX bill of materials តូច។
 
 ```bash
 docker run --rm aquasec/trivy:0.63.0 image --format spdx alpine:3.22 | head -n 40
 ```
 
-អ្នកគួរឃើញបន្ទាត់អត្តសញ្ញាណ package (SPDX)។ Signing ជាមួយ Cosign នៅតែ orientation ក្នុង handbook — lab នេះមិនដំឡើងវាទេ។
+អ្នកគួរឃើញបន្ទាត់អត្តសញ្ញាណ package (SPDX)។ Signing ជាមួយ Cosign នៅតែ orientation ក្នុង handbook។ Lab នេះមិនដំឡើងវាទេ។
 
 > **លទ្ធផលដែលរំពឹងទុក:** អត្ថបទ SPDX មានបន្ទាត់អត្តសញ្ញាណ package (`SPDXID` ឬ `PackageName`)។
 

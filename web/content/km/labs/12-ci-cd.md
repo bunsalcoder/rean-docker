@@ -10,7 +10,7 @@
 
 ផ្គូផ្គងជាមួយ handbook **ជំពូក 17 — Deploy ជាមួយ Docker & CI/CD**។
 
-**ជំនួយស្រេចចិត្ត:** `./run.sh` validate Compose (រួម `compose.proxy.yaml`) និង smoke-test `/health` តាម API + proxy។ ចូលចិត្តវាយពាក្យបញ្ជាពី README ដោយខ្លួនឯងលើកដំបូង។
+**ជំនួយស្រេចចិត្ត៖** `./run.sh` validate Compose (រួម `compose.proxy.yaml`) និង smoke-test `/health` តាម API បូក proxy។ ចូលចិត្តវាយពាក្យបញ្ជាពី README ដោយខ្លួនឯងលើកដំបូង។
 
 ## ជំហាន
 
@@ -45,9 +45,9 @@ curl -fsS http://127.0.0.1:3000/ | python3 -m json.tool
 docker compose down -v
 ```
 
-> **លទ្ធផលដែលរំពឹងទុក:** `/health` ត្រឡប់ JSON ដែលមាន `"status":"ok"` (ជាធម្មតាមាន version field ផង)។
+> **លទ្ធផលដែលរំពឹងទុក:** `/health` ត្រឡប់ JSON ដែលមាន `"status":"ok"`។ ជាធម្មតាមាន version field ផង។
 
-> **អន្ទាក់:** `compose.prod.yaml` error បើ `IMAGE_REF` មិនកំណត់ — នេះចេតនា។ កុំ «ជួស» ដោយ default ទៅ `latest`។
+> **អន្ទាក់:** `compose.prod.yaml` error បើ `IMAGE_REF` មិនកំណត់។ នេះចេតនា។ កុំ «ជួស» ដោយ default ទៅ `latest`។
 
 ### 3. Tag ដូច CI
 
@@ -82,11 +82,11 @@ docker compose -f compose.prod.yaml up -d
 curl -fsS http://127.0.0.1:3000/health
 ```
 
-អ្នក **មិន** ត្រូវការ server ពិតដើម្បីបញ្ចប់ lab នេះ — ជំហាន 1–4 (រហូតអាន workflow) គ្រប់គ្រាន់ហើយ។
+អ្នក **មិន** ត្រូវការ server ពិតដើម្បីបញ្ចប់ lab នេះ។ ជំហាន 1–4 (រហូតអាន workflow) គ្រប់គ្រាន់ហើយ។
 
 ### 5. លំហាត់បន្ថែម — reverse proxy (TLS hop ជំពូក 17)
 
-ស្រេចចិត្ត។ គំរូគំនិតជំពូក 17 គឺ `Internet → :443 (Caddy/Nginx) → localhost:3000`។ ថតនេះមាន **demo HTTP មូលដ្ឋាន** នៃ hop នោះ (មិនត្រូវការ domain ឬ certificate)៖
+ស្រេចចិត្ត។ គំរូគំនិតជំពូក 17 គឺ `Internet → :443 (Caddy/Nginx) → localhost:3000`។ ថតនេះមាន **demo HTTP មូលដ្ឋាន** នៃ hop នោះ។ មិនត្រូវការ domain ឬ certificate។
 
 ```bash
 cd labs/12-ci-cd
@@ -95,12 +95,12 @@ curl -fsS http://127.0.0.1:8080/health
 docker compose -f compose.yaml -f compose.proxy.yaml down -v
 ```
 
-អាន `Caddyfile`៖ `:8080` proxy ទៅ `api:3000` លើ Compose network។ Block ដែល comment បង្ហាញរាង production (`your.domain { reverse_proxy api:3000 }` ជាមួយ Let’s Encrypt លើ `:443`)។ នៅតែ publish API ជា `127.0.0.1:3000` ដើម្បីឱ្យ VPS ពិត expose proxy មិនមែន app ផ្ទាល់។
+អាន `Caddyfile`៖ `:8080` proxy ទៅ `api:3000` លើ Compose network។ Block ដែល comment បង្ហាញរាង production (`your.domain { reverse_proxy api:3000 }` ជាមួយ Let’s Encrypt លើ `:443`)។ នៅតែផ្សាយ API ជា `127.0.0.1:3000` ដើម្បីឱ្យ VPS ពិត expose proxy មិនមែន app ផ្ទាល់។
 
 ## ពិភាក្សា
 
 - ហេតុអ្វី `compose.prod.yaml` ប្រើ `image:` ហើយមិនមែន `build:`?
-- ហេតុអ្វី publish `127.0.0.1:3000` ក្នុង prod Compose ហើយមិនមែន `0.0.0.0:3000`?
+- ហេតុអ្វីផ្សាយ `127.0.0.1:3000` ក្នុង prod Compose ហើយមិនមែន `0.0.0.0:3000`?
 - ហេតុអ្វី `cap_drop: ALL` ក្នុង prod Compose?
 - តើអ្វីជាភាពខុសគ្នារវាង CI (build/smoke/push) និង CD (deploy ទៅ host)?
 - តើ rollback ទៅ SHA tag កាលពីម្សិលមិញធ្វើដូចម្ដេច?
