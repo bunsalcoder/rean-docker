@@ -53,7 +53,7 @@
 <p><strong>ថ្នាក់ខ្ពស់។</strong> Handbook <strong>ជំពូក 16</strong>។ ធ្វើបន្ទាប់ពី Lab 11 និងមុន Lab 12។ លេខនៅ 14 ដើម្បីឱ្យ Lab 12 និង 13 រក្សាផ្លូវដើម។</p>
 <h2>គោលដៅ</h2>
 <p>អនុវត្តទម្លាប់ជំពូក 16 បីយ៉ាងដាច់ពីការពិនិត្យសុវត្ថិភាព Lab 11៖ BuildKit cache mount, Compose Watch សម្រាប់ iteration លើ laptop និងការមើល SBOM ខ្លី។</p>
-<p><strong>ជំនួយស្រេចចិត្ត:</strong> <code>./run.sh</code> គ្រប cache-mount build, config <code>compose.watch.yaml</code> និង SPDX peek។ រង្វិលជុំ Watch អន្តរកម្មនៅដៃ។ ចូលចិត្តវាយពាក្យបញ្ជាពី README ដោយខ្លួនឯងលើកដំបូង។</p>
+<p><strong>ជំនួយស្រេចចិត្ត៖</strong> <code>./run.sh</code> គ្រប cache-mount build, config <code>compose.watch.yaml</code> និង SPDX peek។ រង្វិល Watch អន្តរកម្មនៅដៃ។ ចូលចិត្តវាយពាក្យបញ្ជាពី README ដោយខ្លួនឯងលើកដំបូង។</p>
 <h2>ជំហាន</h2>
 <h3>1. BuildKit cache mount + multi-arch inspect</h3>
 <p>មិនត្រូវ image app ថ្មី។ Build ទីពីរគួរប្រើ apk cache ឡើងវិញ។</p>
@@ -100,10 +100,10 @@ docker compose -f compose.watch.yaml down
 </div>
 </aside>
 <h3>3. មើល SBOM</h3>
-<p>Image Trivy ដូច Lab 11 ប្រើសម្រាប់ស្កេន ទម្រង់ output ផ្សេង៖ SPDX bill of materials តូច។</p>
+<p>Image Trivy ដូច Lab 11 ប្រើសម្រាប់ស្កេន តែទម្រង់ output ផ្សេង៖ SPDX bill of materials តូច។</p>
 <pre><code class="language-bash">docker run --rm aquasec/trivy:0.63.0 image --format spdx alpine:3.22 | head -n 40
 </code></pre>
-<p>អ្នកគួរឃើញបន្ទាត់អត្តសញ្ញាណ package (SPDX)។ Signing ជាមួយ Cosign នៅតែ orientation ក្នុង handbook — lab នេះមិនដំឡើងវាទេ។</p>
+<p>អ្នកគួរឃើញបន្ទាត់អត្តសញ្ញាណ package (SPDX)។ Signing ជាមួយ Cosign នៅតែ orientation ក្នុង handbook។ Lab នេះមិនដំឡើងវាទេ។</p>
 <details class="md-callout md-callout-expected">
 <summary class="md-callout-title">លទ្ធផលដែលរំពឹងទុក</summary>
 <div class="md-callout-body">
