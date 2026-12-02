@@ -8,11 +8,11 @@
 
 អនុវត្តពាក្យបញ្ជាដែលអ្នកចាប់ពេល container **ចេញ**, **ភ្ជាប់មិនបាន** ឬ **ប្រើ hostname ខុស**។ ផ្គូផ្គង handbook **ជំពូក 14**។
 
-អ្នកមិនត្រូវការ app ថ្មី — តែ `docker logs`, `docker inspect` និង Compose file ដែល *ត្រូវ* fail រហូតអ្នកកែ។
+អ្នកមិនត្រូវការ app ថ្មីទេ។ ត្រូវការតែ `docker logs`, `docker inspect` និង Compose file ដែល *ត្រូវ* fail រហូតអ្នកកែ។
 
 ## ជំហាន
 
-**ជំនួយស្រេចចិត្ត:** `./run.sh` សម្រាប់ crash/logs និង inspect។ Step 3 នៅដៃ — កែ `compose.yaml` (ឬមើល `compose.fixed.yaml`)។
+**ជំនួយស្រេចចិត្ត៖** `./run.sh` គ្រប crash/logs និង inspect។ ជំហាន 3 នៅតែធ្វើដោយដៃ។ កែ `compose.yaml` ដោយខ្លួនឯង ឬមើល `compose.fixed.yaml`។
 
 ### 1. Container ដែលមិននៅ up
 
@@ -24,7 +24,7 @@ docker inspect -f '{{.State.ExitCode}} {{.State.Error}}' lab10-crash
 docker rm lab10-crash
 ```
 
-Exit code `7` គឺ `exit 7` របស់ app។ `Error` ធម្មតាទទេសម្រាប់ exit មិនសូន្យស្អាត — **logs** គឺរឿង។
+Exit code `7` គឺ `exit 7` របស់ app។ `Error` ធម្មតាទទេសម្រាប់ exit មិនសូន្យស្អាត។ **Logs** គឺរឿងដែលត្រូវអាន។
 
 ### 2. Debug shell បែប interactive
 
@@ -46,7 +46,7 @@ docker compose logs cache
 docker compose down
 ```
 
-កែ `compose.yaml`: ប្ដូរ `-h localhost` ទៅ `-h cache`។ រត់ម្ដងទៀត៖
+កែ `compose.yaml`៖ ប្ដូរ `-h localhost` ទៅ `-h cache`។ រត់ម្ដងទៀត៖
 
 ```bash
 docker compose run --rm client
@@ -54,9 +54,9 @@ docker compose run --rm client
 docker compose down
 ```
 
-> **គន្លឹះ:** មើល `compose.fixed.yaml` (services ដូចគ្នា hostname ត្រឹមត្រូវរួច) — រួចកែ `compose.yaml` ដោយខ្លួនឯង។
+> **គន្លឹះ:** មើល `compose.fixed.yaml` (services ដូចគ្នា hostname ត្រឹមត្រូវរួច)។ បន្ទាប់មកនៅតែកែ `compose.yaml` ដោយខ្លួនឯង។
 
-`localhost` ពី browser អ្នកនៅតែអាចទៅដល់ port ដែល publish។ Containers បងប្អូនត្រូវប្រើ **ឈ្មោះ service**។
+`localhost` ពី browser របស់អ្នកនៅតែអាចទៅដល់ port ដែលផ្សាយ។ Containers បងប្អូនត្រូវប្រើ **ឈ្មោះ service**។
 
 ### 4. Inspect មួយវាល មិនមែនលិចក្នុង JSON
 
@@ -68,7 +68,7 @@ docker rm -f lab10-inspect
 
 ## ពិភាក្សា
 
-- ពេលណាអាន `logs` vs `inspect` vs `compose ps`?
+- ពេលណាអាន `logs` ធៀប `inspect` ធៀប `compose ps`?
 - ហេតុអ្វី `depends_on` គ្មាន `condition: service_healthy` នៅតែប្រណាំង?
 - នេះខុសពី Lab 06 (networks) យ៉ាងដូចម្ដេច ដែល bug hostname ដូចគ្នាគឺ *មេរៀន* មិនមែន failure ដែលអ្នក debug?
 
@@ -80,4 +80,4 @@ docker rm -f lab10-inspect
 
 ## បន្ទាប់
 
-ទៅ **Lab 11 — សុវត្ថិភាពសំខាន់ៗ** (non-root, scans, BuildKit secrets)។
+ទៅ **Lab 11 — សុវត្ថិភាពសំខាន់ៗ** (user មិនមែន root, ការស្កេន និង BuildKit secrets)។

@@ -2,15 +2,15 @@
 
 ## កម្រិត
 
-**ថ្នាក់ខ្ពស់។** Non-root, BuildKit secrets និងការស្កេន image (handbook ជំពូក 15)។
+**ថ្នាក់ខ្ពស់។** User មិនមែន root, BuildKit secrets និងការស្កេន image (handbook ជំពូក 15)។
 
 ## គោលដៅ
 
-មើលទម្លាប់បីពី handbook **ជំពូក 15**: កុំ run ជា root ពេលអាចជៀស, កុំដុត secrets ចូល layers និងមើលរបាយការណ៍ scan image។
+មើលទម្លាប់បីពី handbook **ជំពូក 15**៖ កុំរត់ជា root ពេលអាចជៀស, កុំដុត secrets ចូល layers និងមើលរបាយការណ៍ scan image។
 
-ផ្គូផ្គង Lab 04 (`ENV` លេច) និង Lab 08/09 (non-root + images ស្ដើង)។ Cache mounts, Compose Watch និង SBOM ស្ថិតនៅ **Lab 14** (ជំពូក 16) — ធ្វើបន្ទាប់ពី lab នេះ និងមុន Lab 12។
+ផ្គូផ្គង Lab 04 (`ENV` លេច) និង Lab 08/09 (user មិនមែន root បូក image ស្ដើង)។ Cache mount, Compose Watch និង SBOM ស្ថិតនៅ **Lab 14** (ជំពូក 16)។ ធ្វើ lab នោះបន្ទាប់ពី lab នេះ និងមុន Lab 12។
 
-**ជំនួយស្រេចចិត្ត:** `./run.sh` គ្រប whoami, BuildKit secret check និង digest inspect។ ចូលចិត្តវាយពាក្យបញ្ជាពី README ដោយខ្លួនឯងលើកដំបូង។
+**ជំនួយស្រេចចិត្ត៖** `./run.sh` គ្រប whoami, BuildKit secret check និង digest inspect។ ចូលចិត្តវាយពាក្យបញ្ជាពី README ដោយខ្លួនឯងលើកដំបូង។
 
 ## ជំហាន
 
@@ -49,7 +49,7 @@ docker run --rm rean-secret:lab11
 
 Build គួរជោគជ័យ ហើយមានសារ runtime។ អ្នក **មិន** គួរឃើញ `super-secret-token` ក្នុង `docker history`។ ប្រៀបធៀបជាមួយ `Dockerfile.leaky` នៃ Lab 04។
 
-> **លទ្ធផលដែលរំពឹងទុក:** container បង្ហាញសារ success ហើយ `docker history` **មិន** មាន `super-secret-token`។
+> **លទ្ធផលដែលរំពឹងទុក:** Container បង្ហាញសារ success ហើយ `docker history` **មិន** មាន `super-secret-token`។
 
 សម្អាត៖
 
@@ -67,11 +67,11 @@ docker rmi rean-secret:lab11
 docker run --rm aquasec/trivy:0.63.0 image alpine:3.22
 ```
 
-អានរបាយការណ៍; កុំភ័យនឹង «LOW» គ្រប់មួយ។ ចំណុចគឺ៖ **ដឹងរបៀបស្កេន** មុន promote image។ ជម្រើសផ្សេង៖ Docker Scout (`docker scout` លើ Docker Desktop ឬ Scout CLI បើមាន), Grype ឬ scanner ណាដែល org របស់អ្នកប្រើ — curriculum នេះស្តង់ដារ **Trivy** ក្នុង CI ដើម្បីឱ្យ gate ចម្លងបានដោយមិនពឹង Desktop។
+អានរបាយការណ៍។ កុំភ័យនឹង «LOW» គ្រប់មួយ។ ចំណុចគឺ៖ **ដឹងរបៀបស្កេន** មុន promote image។ ជម្រើសផ្សេង៖ Docker Scout (`docker scout` លើ Docker Desktop ឬ Scout CLI បើមាន), Grype ឬ scanner ណាដែល org របស់អ្នកប្រើ។ Curriculum នេះស្តង់ដារ **Trivy** ក្នុង CI ដើម្បីឱ្យ gate ចម្លងបានដោយមិនពឹង Desktop។
 
-CI របស់ repo នេះស្កេន teaching builds ជាមួយ Trivy៖ **HIGH** ជារបាយការណ៍ ហើយ **unfixed CRITICAL** fail job សម្រាប់ Labs **05, 08 (slim), 09, 12, និង 13**។ Builds ដែល **ខ្សោយ/ដំបូងដោយចេតនា** (Lab 03, Lab 08 fat image, Lab 04 leaky `ENV`, Lab 11 secret demo) នៅតែ compile ក្នុង CI ប៉ុន្តែ **មិន** នៅលើ CRITICAL gate — កុំមើល pipeline បៃតងថាជា “Dockerfile គ្រប់មួយ production-clean”។ Runtime Dockerfiles លុប `npm`/`corepack` ពី base image បន្ទាប់ពី `npm ci` ដើម្បីឱ្យ gate ផ្តោតលើអ្វីដែល app ផ្ញើ — មិនមែន CVE គ្រប់មួយក្នុង package manager របស់ Node (ពិភាក្សា Lab 09)។
+CI របស់ repo នេះស្កេន teaching builds ជាមួយ Trivy។ **HIGH** ជារបាយការណ៍ ហើយ **unfixed CRITICAL** fail job សម្រាប់ Labs **05, 08 (slim), 09, 12, និង 13**។ Builds ដែល **ខ្សោយ ឬដំបូងដោយចេតនា** (Lab 03, Lab 08 fat image, Lab 04 leaky `ENV`, Lab 11 secret demo) នៅតែ compile ក្នុង CI ប៉ុន្តែ **មិន** នៅលើ CRITICAL gate។ កុំមើល pipeline បៃតងថាជា “Dockerfile គ្រប់មួយ production-clean”។ Runtime Dockerfiles លុប `npm`/`corepack` ពី base image បន្ទាប់ពី `npm ci` ដើម្បីឱ្យ gate ផ្តោតលើអ្វីដែល app ផ្ញើ មិនមែន CVE គ្រប់មួយក្នុង package manager របស់ Node (ពិភាក្សា Lab 09)។
 
-### 4. Digest vs tag
+### 4. Digest ធៀប tag
 
 ```bash
 docker pull alpine:3.22
@@ -82,19 +82,19 @@ echo "$DIGEST"
 docker pull "$DIGEST"
 ```
 
-Tags ផ្លាស់ទី។ Digest (`alpine@sha256:…`) គឺ bits ដែលអ្នកពិតជា pull។ Pin digests ពេលគ្រប់គ្រង supply-chain សំខាន់ (CI, production)។ Labs 05, 08 (slim), 09, 12, និង 13 pin `FROM node:22-alpine@sha256:…`; Lab 13 pin Postgres/Redis ក្នុង Compose ដែរ។ Digest ហួសសម័យដោយចេតនា — refresh Dockerfiles តាម Dependabot ហើយ Lab 13 Compose pins តាម `make refresh-digests` (CI weekly workflow រត់ target នោះ ហើយបើក PR ទៅ `develop` ពេល pin drift; optionally រត់ `make refresh-digests-check` locally ដើម្បី fail បើ Hub ផ្លាស់)។
+Tags ផ្លាស់ទី។ Digest (`alpine@sha256:…`) គឺ bits ដែលអ្នកពិតជា pull។ Pin digests ពេលគ្រប់គ្រង supply chain សំខាន់ (CI, production)។ Labs 05, 08 (slim), 09, 12, និង 13 pin `FROM node:22-alpine@sha256:…`។ Lab 13 pin Postgres/Redis ក្នុង Compose ដែរ។ Digest ហួសសម័យដោយចេតនា។ Refresh Dockerfiles តាម Dependabot ហើយ Lab 13 Compose pins តាម `make refresh-digests` (CI weekly workflow រត់ target នោះ ហើយបើក PR ទៅ `develop` ពេល pin drift; optionally រត់ `make refresh-digests-check` locally ដើម្បី fail បើ Hub ផ្លាស់)។
 
 ## ពិភាក្សា
 
 - ហេតុអ្វី mount `/var/run/docker.sock` ចូល app container ស្ទើរតែដូចឱ្យវា root លើ host?
 - ពេលណា `ENV NODE_ENV=production` ទទួលបាន ហើយពេលណា `ENV` លេច secret (Lab 04)?
-- អ្នកនឹង fail CI លើអ្វី: critical CVEs ក្នុង deps *របស់ app* ឬ CVE គ្រប់មួយក្នុង base image?
+- អ្នកនឹង fail CI លើអ្វី៖ critical CVEs ក្នុង deps *របស់ app* ឬ CVE គ្រប់មួយក្នុង base image?
 
 ## លក្ខខណ្ឌជោគជ័យ
 
 - [ ] `whoami` បង្ហាញ `node` លើ `rean-hello:1.0` និង `root` លើ Alpine
-- [ ] BuildKit `--secret` បាន build; `docker history` មិនបោះពុម្ព token
-- [ ] អ្នកអាចពន្យល់ tag vs digest ក្នុងមួយប្រយោគ
+- [ ] BuildKit `--secret` បាន build។ `docker history` មិនបង្ហាញ token
+- [ ] អ្នកអាចពន្យល់ tag ធៀប digest ក្នុងមួយប្រយោគ
 
 ## បន្ទាប់
 
