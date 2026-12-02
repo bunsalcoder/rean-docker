@@ -50,11 +50,11 @@
       <p class="static-reader-hint">Checklist និងវឌ្ឍនភាពធ្វើសមកាលនៅអ្នកអានអន្តរកម្ម (និងនៅទំព័រនេះពេល JavaScript បើក).</p>
       <div class="md-body" data-checklist-scope="lab:11-security">
 <h2>កម្រិត</h2>
-<p><strong>ថ្នាក់ខ្ពស់។</strong> Non-root, BuildKit secrets និងការស្កេន image (handbook ជំពូក 15)។</p>
+<p><strong>ថ្នាក់ខ្ពស់។</strong> User មិនមែន root, BuildKit secrets និងការស្កេន image (handbook ជំពូក 15)។</p>
 <h2>គោលដៅ</h2>
-<p>មើលទម្លាប់បីពី handbook <strong>ជំពូក 15</strong>: កុំ run ជា root ពេលអាចជៀស, កុំដុត secrets ចូល layers និងមើលរបាយការណ៍ scan image។</p>
-<p>ផ្គូផ្គង Lab 04 (<code>ENV</code> លេច) និង Lab 08/09 (non-root + images ស្ដើង)។ Cache mounts, Compose Watch និង SBOM ស្ថិតនៅ <strong>Lab 14</strong> (ជំពូក 16) — ធ្វើបន្ទាប់ពី lab នេះ និងមុន Lab 12។</p>
-<p><strong>ជំនួយស្រេចចិត្ត:</strong> <code>./run.sh</code> គ្រប whoami, BuildKit secret check និង digest inspect។ ចូលចិត្តវាយពាក្យបញ្ជាពី README ដោយខ្លួនឯងលើកដំបូង។</p>
+<p>មើលទម្លាប់បីពី handbook <strong>ជំពូក 15</strong>៖ កុំរត់ជា root ពេលអាចជៀស, កុំដុត secrets ចូល layers និងមើលរបាយការណ៍ scan image។</p>
+<p>ផ្គូផ្គង Lab 04 (<code>ENV</code> លេច) និង Lab 08/09 (user មិនមែន root បូក image ស្ដើង)។ Cache mount, Compose Watch និង SBOM ស្ថិតនៅ <strong>Lab 14</strong> (ជំពូក 16)។ ធ្វើ lab នោះបន្ទាប់ពី lab នេះ និងមុន Lab 12។</p>
+<p><strong>ជំនួយស្រេចចិត្ត៖</strong> <code>./run.sh</code> គ្រប whoami, BuildKit secret check និង digest inspect។ ចូលចិត្តវាយពាក្យបញ្ជាពី README ដោយខ្លួនឯងលើកដំបូង។</p>
 <h2>ជំហាន</h2>
 <h3>1. នរណាជា PID 1?</h3>
 <p>Build image Lab 03 បើអ្នកមិននៅមាន រួច៖</p>
@@ -84,7 +84,7 @@ docker run --rm rean-secret:lab11
 <details class="md-callout md-callout-expected">
 <summary class="md-callout-title">លទ្ធផលដែលរំពឹងទុក</summary>
 <div class="md-callout-body">
-<p>container បង្ហាញសារ success ហើយ <code>docker history</code> <strong>មិន</strong> មាន <code>super-secret-token</code>។</p>
+<p>Container បង្ហាញសារ success ហើយ <code>docker history</code> <strong>មិន</strong> មាន <code>super-secret-token</code>។</p>
 </div>
 </details>
 <p>សម្អាត៖</p>
@@ -96,9 +96,9 @@ docker rmi rean-secret:lab11
 <pre><code class="language-bash"># Prefer a digest pin in CI (this repo pins aquasec/trivy:0.63.0@sha256:…).
 docker run --rm aquasec/trivy:0.63.0 image alpine:3.22
 </code></pre>
-<p>អានរបាយការណ៍; កុំភ័យនឹង «LOW» គ្រប់មួយ។ ចំណុចគឺ៖ <strong>ដឹងរបៀបស្កេន</strong> មុន promote image។ ជម្រើសផ្សេង៖ Docker Scout (<code>docker scout</code> លើ Docker Desktop ឬ Scout CLI បើមាន), Grype ឬ scanner ណាដែល org របស់អ្នកប្រើ — curriculum នេះស្តង់ដារ <strong>Trivy</strong> ក្នុង CI ដើម្បីឱ្យ gate ចម្លងបានដោយមិនពឹង Desktop។</p>
-<p>CI របស់ repo នេះស្កេន teaching builds ជាមួយ Trivy៖ <strong>HIGH</strong> ជារបាយការណ៍ ហើយ <strong>unfixed CRITICAL</strong> fail job សម្រាប់ Labs <strong>05, 08 (slim), 09, 12, និង 13</strong>។ Builds ដែល <strong>ខ្សោយ/ដំបូងដោយចេតនា</strong> (Lab 03, Lab 08 fat image, Lab 04 leaky <code>ENV</code>, Lab 11 secret demo) នៅតែ compile ក្នុង CI ប៉ុន្តែ <strong>មិន</strong> នៅលើ CRITICAL gate — កុំមើល pipeline បៃតងថាជា “Dockerfile គ្រប់មួយ production-clean”។ Runtime Dockerfiles លុប <code>npm</code>/<code>corepack</code> ពី base image បន្ទាប់ពី <code>npm ci</code> ដើម្បីឱ្យ gate ផ្តោតលើអ្វីដែល app ផ្ញើ — មិនមែន CVE គ្រប់មួយក្នុង package manager របស់ Node (ពិភាក្សា Lab 09)។</p>
-<h3>4. Digest vs tag</h3>
+<p>អានរបាយការណ៍។ កុំភ័យនឹង «LOW» គ្រប់មួយ។ ចំណុចគឺ៖ <strong>ដឹងរបៀបស្កេន</strong> មុន promote image។ ជម្រើសផ្សេង៖ Docker Scout (<code>docker scout</code> លើ Docker Desktop ឬ Scout CLI បើមាន), Grype ឬ scanner ណាដែល org របស់អ្នកប្រើ។ Curriculum នេះស្តង់ដារ <strong>Trivy</strong> ក្នុង CI ដើម្បីឱ្យ gate ចម្លងបានដោយមិនពឹង Desktop។</p>
+<p>CI របស់ repo នេះស្កេន teaching builds ជាមួយ Trivy។ <strong>HIGH</strong> ជារបាយការណ៍ ហើយ <strong>unfixed CRITICAL</strong> fail job សម្រាប់ Labs <strong>05, 08 (slim), 09, 12, និង 13</strong>។ Builds ដែល <strong>ខ្សោយ ឬដំបូងដោយចេតនា</strong> (Lab 03, Lab 08 fat image, Lab 04 leaky <code>ENV</code>, Lab 11 secret demo) នៅតែ compile ក្នុង CI ប៉ុន្តែ <strong>មិន</strong> នៅលើ CRITICAL gate។ កុំមើល pipeline បៃតងថាជា “Dockerfile គ្រប់មួយ production-clean”។ Runtime Dockerfiles លុប <code>npm</code>/<code>corepack</code> ពី base image បន្ទាប់ពី <code>npm ci</code> ដើម្បីឱ្យ gate ផ្តោតលើអ្វីដែល app ផ្ញើ មិនមែន CVE គ្រប់មួយក្នុង package manager របស់ Node (ពិភាក្សា Lab 09)។</p>
+<h3>4. Digest ធៀប tag</h3>
 <pre><code class="language-bash">docker pull alpine:3.22
 # Refresh today&#39;s digest (tags move — do not copy an old sha from a blog forever):
 DIGEST=$(docker image inspect alpine:3.22 --format &#39;{{index .RepoDigests 0}}&#39;)
@@ -106,18 +106,18 @@ echo &quot;$DIGEST&quot;
 # Example shape: alpine@sha256:14358309a308569c32bdc37e2e0e9694be33a9d99e68afb0f5ff33cc1f695dce
 docker pull &quot;$DIGEST&quot;
 </code></pre>
-<p>Tags ផ្លាស់ទី។ Digest (<code>alpine@sha256:…</code>) គឺ bits ដែលអ្នកពិតជា pull។ Pin digests ពេលគ្រប់គ្រង supply-chain សំខាន់ (CI, production)។ Labs 05, 08 (slim), 09, 12, និង 13 pin <code>FROM node:22-alpine@sha256:…</code>; Lab 13 pin Postgres/Redis ក្នុង Compose ដែរ។ Digest ហួសសម័យដោយចេតនា — refresh Dockerfiles តាម Dependabot ហើយ Lab 13 Compose pins តាម <code>make refresh-digests</code> (CI weekly workflow រត់ target នោះ ហើយបើក PR ទៅ <code>develop</code> ពេល pin drift; optionally រត់ <code>make refresh-digests-check</code> locally ដើម្បី fail បើ Hub ផ្លាស់)។</p>
+<p>Tags ផ្លាស់ទី។ Digest (<code>alpine@sha256:…</code>) គឺ bits ដែលអ្នកពិតជា pull។ Pin digests ពេលគ្រប់គ្រង supply chain សំខាន់ (CI, production)។ Labs 05, 08 (slim), 09, 12, និង 13 pin <code>FROM node:22-alpine@sha256:…</code>។ Lab 13 pin Postgres/Redis ក្នុង Compose ដែរ។ Digest ហួសសម័យដោយចេតនា។ Refresh Dockerfiles តាម Dependabot ហើយ Lab 13 Compose pins តាម <code>make refresh-digests</code> (CI weekly workflow រត់ target នោះ ហើយបើក PR ទៅ <code>develop</code> ពេល pin drift; optionally រត់ <code>make refresh-digests-check</code> locally ដើម្បី fail បើ Hub ផ្លាស់)។</p>
 <h2>ពិភាក្សា</h2>
 <ul>
 <li>ហេតុអ្វី mount <code>/var/run/docker.sock</code> ចូល app container ស្ទើរតែដូចឱ្យវា root លើ host?</li>
 <li>ពេលណា <code>ENV NODE_ENV=production</code> ទទួលបាន ហើយពេលណា <code>ENV</code> លេច secret (Lab 04)?</li>
-<li>អ្នកនឹង fail CI លើអ្វី: critical CVEs ក្នុង deps <em>របស់ app</em> ឬ CVE គ្រប់មួយក្នុង base image?</li>
+<li>អ្នកនឹង fail CI លើអ្វី៖ critical CVEs ក្នុង deps <em>របស់ app</em> ឬ CVE គ្រប់មួយក្នុង base image?</li>
 </ul>
 <h2>លក្ខខណ្ឌជោគជ័យ</h2>
 <ul>
 <li><input disabled="" type="checkbox"> <code>whoami</code> បង្ហាញ <code>node</code> លើ <code>rean-hello:1.0</code> និង <code>root</code> លើ Alpine</li>
-<li><input disabled="" type="checkbox"> BuildKit <code>--secret</code> បាន build; <code>docker history</code> មិនបោះពុម្ព token</li>
-<li><input disabled="" type="checkbox"> អ្នកអាចពន្យល់ tag vs digest ក្នុងមួយប្រយោគ</li>
+<li><input disabled="" type="checkbox"> BuildKit <code>--secret</code> បាន build។ <code>docker history</code> មិនបង្ហាញ token</li>
+<li><input disabled="" type="checkbox"> អ្នកអាចពន្យល់ tag ធៀប digest ក្នុងមួយប្រយោគ</li>
 </ul>
 <h2>បន្ទាប់</h2>
 <p>ទៅ <strong>Lab 14 — BuildKit, Watch និង SBOM</strong> (ជំពូក 16) រួច <strong>Lab 12 — Deploy &amp; CI/CD</strong>។</p>

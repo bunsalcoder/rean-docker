@@ -50,16 +50,16 @@
       <p class="static-reader-hint">Checklist និងវឌ្ឍនភាពធ្វើសមកាលនៅអ្នកអានអន្តរកម្ម (និងនៅទំព័រនេះពេល JavaScript បើក).</p>
       <div class="md-body" data-checklist-scope="lab:08-multi-stage">
 <h2>កម្រិត</h2>
-<p><strong>ថ្នាក់ខ្ពស់។</strong> Multi-stage builds និងប្រៀបធៀបទំហំ image។<br>ស្គាល់ការសរសេរ Dockerfiles (Lab 03+) ជួយ។</p>
+<p><strong>ថ្នាក់ខ្ពស់។</strong> Multi-stage build និងការប្រៀបធៀបទំហំ image។ ការស្គាល់ការសរសេរ Dockerfile (Lab 03+) ជួយ។</p>
 <h2>គោលដៅ</h2>
-<p>ប្រៀបធៀប image single-stage ធំ (compiler + source + app) ជាមួយ multi-stage image ដែលដឹកតែ JavaScript ដែល compile រួច និង production dependencies។</p>
-<p>Lab នេះ compile TypeScript ដោយចេតនា ដើម្បីឱ្យគម្លាតទំហំច្បាស់។ <code>typescript</code> គឺ <strong>devDependency</strong> — slim image មិនត្រូវមាន <code>tsc</code>។</p>
+<p>ប្រៀបធៀប image single-stage ធំ (compiler បូក source បូក app) ជាមួយ multi-stage image ដែលដឹកតែ JavaScript ដែល compile រួច និង production dependencies។</p>
+<p>Lab នេះ compile TypeScript ដោយចេតនា ដើម្បីឱ្យគម្លាតទំហំច្បាស់។ <code>typescript</code> គឺ <strong>devDependency</strong>។ Slim image មិនត្រូវមាន <code>tsc</code>។</p>
 <h2>តម្រូវការមុន</h2>
 <ul>
-<li>Lab 03+ (ស្គាល់ការសរសេរ Dockerfiles)</li>
+<li>Lab 03+ (ស្គាល់ការសរសេរ Dockerfile)</li>
 <li>Docker Engine មាន BuildKit (<code>docker buildx version</code>)</li>
 </ul>
-<p><strong>ជំនួយស្រេចចិត្ត:</strong> <code>./run.sh</code> build <code>:fat</code> និង <code>:slim</code>, assert size/USER, រួច curl slim image។ ចូលចិត្តវាយពាក្យបញ្ជាពី README ដោយខ្លួនឯងលើកដំបូង។</p>
+<p><strong>ជំនួយស្រេចចិត្ត៖</strong> <code>./run.sh</code> build <code>:fat</code> និង <code>:slim</code> រួច assert ទំហំ/USER ហើយ curl slim image។ ចូលចិត្តវាយពាក្យបញ្ជាពី README ដោយខ្លួនឯងលើកដំបូង។</p>
 <h2>ជំហាន</h2>
 <pre><code class="language-bash">cd labs/08-multi-stage
 
@@ -82,7 +82,7 @@ docker run --rm -p 3001:3000 rean-multi:slim
 <aside class="md-callout md-callout-hint" role="note">
 <div class="md-callout-body">
 <p class="md-callout-title">គន្លឹះ</p>
-<p><code>USER node</code> លើ slim ជាជ័យជម្នះសុវត្ថិភាពដាច់ពីទំហំ — ប្រៀបធៀប <code>whoami</code> លើ tags ទាំងពីរខាងក្រោម។</p>
+<p><code>USER node</code> លើ slim ជាជ័យជម្នះសុវត្ថិភាពដាច់ពីទំហំ។ ប្រៀបធៀប <code>whoami</code> លើ tags ទាំងពីរខាងក្រោម។</p>
 </div>
 </aside>
 <p><code>:fat</code> គួរធំជាងច្បាស់ (រាប់សិប MB)។ ទម្ងន់បន្ថែមនោះគឺ TypeScript compiler និង type packages នៅក្នុង image ចុងក្រោយ។</p>
@@ -92,26 +92,26 @@ docker run --rm -p 3001:3000 rean-multi:slim
 <li>Runtime stage install <strong>production</strong> deps តែប៉ុណ្ណោះ (<code>--omit=dev</code>)។</li>
 <li><code>RUN --mount=type=cache,target=/root/.npm</code> រក្សា cache download npm រវាង builds ដោយមិន copy វាចូល layer (BuildKit; ជំពូក 16)។</li>
 <li>Image size និង layer history ខុសគ្នារវាង <code>:fat</code> និង <code>:slim</code>។</li>
-<li><code>:slim</code> run ជា <code>USER node</code>។ <code>:fat</code> នៅតែ run ជា root — តូចជាងមិនមែនជាជ័យជម្នះតែមួយ។</li>
-<li>Slim <code>Dockerfile</code> pin <code>FROM …@sha256:…</code> ដើម្បីឱ្យ image CRITICAL-gated reproducible; <code>Dockerfile.fat</code> នៅប្រើ floating tag ដោយចេតនា។ Lab 09 បន្ថែម healthchecks, limits និង read-only rootfs — slim + non-root នៅតែជាជ័យជម្នះដែលត្រូវកត់សម្គាល់នៅទីនេះ។</li>
+<li><code>:slim</code> រត់ជា <code>USER node</code>។ <code>:fat</code> នៅតែរត់ជា root។ តូចជាងមិនមែនជាជ័យជម្នះតែមួយ។</li>
+<li>Slim <code>Dockerfile</code> pin <code>FROM …@sha256:…</code> ដើម្បីឱ្យ image CRITICAL-gated reproducible។ <code>Dockerfile.fat</code> នៅប្រើ floating tag ដោយចេតនា។ Lab 09 បន្ថែម healthcheck, limit និង rootfs អានបានតែ។ Slim បូក user មិនមែន root នៅតែជាជ័យជម្នះដែលត្រូវកត់សម្គាល់នៅទីនេះ។</li>
 </ul>
 <pre><code class="language-bash">docker run --rm --entrypoint whoami rean-multi:slim
 docker run --rm --entrypoint whoami rean-multi:fat
 </code></pre>
 <h2>ពិភាក្សា</h2>
 <ul>
-<li>Layers ណាធ្វើឱ្យ <code>:fat</code> ធំ — compiler, type packages, ឬទាំងពីរ?</li>
+<li>Layer ណាធ្វើឱ្យ <code>:fat</code> ធំ — compiler, type packages ឬទាំងពីរ?</li>
 <li>ហេតុអ្វី <code>USER node</code> ជាជ័យជម្នះដាច់ពី «image តូចជាង»?</li>
-<li>ពេលណាអ្នកនៅតែរក្សា fat image (debug មូលដ្ឋាន) ទោះ production ផ្ញើ slim?</li>
+<li>ពេលណាអ្នកនៅតែរក្សា fat image (debug លើម៉ាស៊ីន) ទោះ production ផ្ញើ slim?</li>
 </ul>
 <h2>លក្ខខណ្ឌជោគជ័យ</h2>
 <ul>
-<li><input disabled="" type="checkbox"> Images ទាំងពីរ build ហើយ slim image serve <code>/</code></li>
+<li><input disabled="" type="checkbox"> Image ទាំងពីរ build ហើយ slim image serve <code>/</code></li>
 <li><input disabled="" type="checkbox"> <code>docker images</code> បង្ហាញ <code>:fat</code> ធំជាង <code>:slim</code> គួរឱ្យកត់សម្គាល់</li>
-<li><input disabled="" type="checkbox"> អ្នកអាចពន្យល់ហេតុអ្វី multi-stage បង្កើន security និងបន្ថយ size</li>
+<li><input disabled="" type="checkbox"> អ្នកអាចពន្យល់ថាហេតុអ្វី multi-stage បង្កើនសុវត្ថិភាព និងបន្ថយទំហំ</li>
 </ul>
 <h2>បន្ទាប់</h2>
-<p>ទៅ <strong>Lab 09 — Container តាមទម្លាប់ production</strong> សម្រាប់ healthchecks, limits, read-only rootfs និងទម្លាប់ Compose បែប production។</p>
+<p>ទៅ <strong>Lab 09 — Container តាមទម្លាប់ production</strong> សម្រាប់ healthcheck, limit, rootfs អានបានតែ និងទម្លាប់ Compose បែប production។</p>
 
       </div>
       <nav class="pager static-reader-pager">
