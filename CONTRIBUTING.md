@@ -122,7 +122,7 @@ make check-routes
 
 `make check-secrets` runs gitleaks with `.gitleaks.toml`. Intentional teaching secrets (Labs 04 / 07 / 11 and `.env.example`) are allowlisted — real-looking credentials elsewhere still fail CI.
 
-Sitemap `lastmod` is the latest commit that touched site content (or `SOURCE_DATE_EPOCH`), not the calendar day or checkout mtimes — so regenerating without content changes stays dirty-tree clean. CI fetches full git history for that date.
+Sitemap `lastmod` is the latest commit that touched site content (or `SOURCE_DATE_EPOCH`), not checkout mtimes — so regenerating on a clean tree without content changes stays dirty-tree clean. CI fetches full git history for that date. If content paths are still dirty when you run `make sitemap`, lastmod also advances to today’s UTC date so one commit (content + sitemap) matches what CI regenerates after the push.
 
 ## Site vendor libraries (marked / DOMPurify)
 
