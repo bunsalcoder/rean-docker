@@ -21,6 +21,12 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
+      - name: Verify Lab 13 Compose digests match Hub
+        # Fail fast before image builds when Capstone pins drifted (Dependabot
+        # does not cover Compose image: digests; weekly digests.yml opens a PR).
+        run: make refresh-digests-check
       - name: Build lab images
         run: |
           docker build -t rean-ci:03 labs/03-dockerfile

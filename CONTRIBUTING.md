@@ -103,10 +103,10 @@ Dependabot’s `docker` ecosystem updates Dockerfiles, not Compose `image: …@s
 
 ```bash
 make refresh-digests          # rewrite Lab 13 compose.yaml + compose.prod.yaml
-# optional: make refresh-digests-check   # fail if pins ≠ current Hub digests
+make refresh-digests-check    # fail if pins ≠ current Hub digests (needs Docker)
 ```
 
-A weekly GitHub Actions workflow runs `make refresh-digests` and opens a PR against **`develop`** when pins drift, so Compose digests cannot age silently. Lab 05 keeps floating Compose tags on purpose — do not “fix” those to digests until Capstone / Chapter 15.
+CI’s **labs** job runs `make refresh-digests-check` on every PR/push (before image builds). A weekly GitHub Actions workflow also runs `make refresh-digests` and opens a PR against **`develop`** when pins drift. `make ci-local` runs the same check when Docker is available. Lab 05 keeps floating Compose tags on purpose — do not “fix” those to digests until Capstone / Chapter 15.
 
 ## Site routes (chapters + labs)
 
