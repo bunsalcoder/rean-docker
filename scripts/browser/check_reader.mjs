@@ -2,7 +2,8 @@
 /**
  * Browser checks for the reader flows the Node sandbox does not exercise:
  * sidebar focus trap, search keyboard, locale switch, progress import,
- * next-lab prefetch, handbook cache paint, arrow-key paging, and copy buttons.
+ * next-lab prefetch, handbook cache paint, arrow-key paging, copy buttons,
+ * and Khmer learn/lab reader paths (handbook, search index, prefetch, paging, copy).
  */
 import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
@@ -307,6 +308,101 @@ async function checkCopyButton(page, base) {
   assert(readerCopied.includes("docker run --rm hello-world"), "lab reader copy button writes the same command");
 }
 
+async function checkKhmerHandbookAndSearch(page, base) {
+  const kmIndex = page.waitForResponse(
+    (res) => res.request().method() === "GET" && res.url().includes("/assets/search-index-km.json") && res.ok()
+  );
+  await page.goto(`${base}/learn.html?c=1&lang=km`, { waitUntil: "networkidle" });
+  await page
+    .locator("[data-chapter-title]", { hasText: "តើ Docker ដោះស្រាយបញ្ហាអ្វី?" })
+    .waitFor({ timeout: 8000 });
+  assert(true, "Khmer handbook paints chapter 1 from the KM guide");
+
+  await page.locator("[data-search-open]").click();
+  const input = page.locator("[data-search-input]");
+  await input.waitFor();
+  await kmIndex;
+  await input.fill("volume");
+  await page.locator("[data-search-item]").first().waitFor({ timeout: 8000 });
+  assert(true, "Khmer search uses search-index-km.json and returns hits");
+  await input.press("Escape");
+}
+
+async function checkKhmerLabPrefetchAndPager(page, base) {
+  let gets = 0;
+  let releaseHold = () => {};
+  const hold = new Promise((resolve) => {
+    releaseHold = resolve;
+  });
+  await page.route("**/content/km/labs/02-hello.md", async (route) => {
+    if (route.request().method() !== "GET") {
+      await route.continue();
+      return;
+    }
+    gets += 1;
+    if (gets === 1) {
+      await route.continue();
+      return;
+    }
+    await hold;
+    await route.continue();
+  });
+
+  try {
+    const prefetched = page.waitForResponse(
+      (res) =>
+        res.request().method() === "GET" &&
+        res.url().includes("/content/km/labs/02-hello.md") &&
+        res.ok()
+    );
+    await page.goto(`${base}/lab.html?id=01-isolation-basics&lang=km`, { waitUntil: "networkidle" });
+    await page.locator("[data-lab-title]", { hasText: "មូលដ្ឋាន isolation" }).waitFor({ timeout: 8000 });
+    await prefetched;
+    assert(gets === 1, "Khmer Lab 01 prefetches KM Lab 02 markdown");
+
+    await page.locator("a.pager-next").click();
+    await page.locator("[data-lab-title]", { hasText: "សួស្តី containers" }).waitFor({ timeout: 4000 });
+    await page.waitForURL(/id=02-hello/);
+    assert(gets === 1, "the prefetched Khmer lab opens without a second download");
+  } finally {
+    releaseHold();
+  }
+
+  await page.goto(`${base}/learn.html?c=1&lang=km`, { waitUntil: "networkidle" });
+  await page.locator("[data-chapter-title]", { hasText: "តើ Docker ដោះស្រាយបញ្ហាអ្វី?" }).waitFor();
+  await page.keyboard.press("ArrowRight");
+  await page.locator("[data-chapter-title]", { hasText: "មូលដ្ឋាន containerization" }).waitFor();
+  await page.waitForURL(/[?&]c=2(?:&|$)/);
+  assert(true, "ArrowRight pages Khmer handbook chapters");
+}
+
+async function checkKhmerCopyButton(page, base) {
+  await page.goto(`${base}/lab/02-hello.km.html`, { waitUntil: "networkidle" });
+  const button = page.locator(".md-body .copy-btn").first();
+  await button.waitFor();
+  await button.click();
+  await page.locator(".md-body .copy-btn", { hasText: "បានចម្លង" }).first().waitFor({ timeout: 3000 });
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  assert(
+    copied.includes("docker run --rm hello-world"),
+    "static Khmer lab copy button writes the fenced command"
+  );
+
+  await page.goto(`${base}/lab.html?id=02-hello&lang=km`, { waitUntil: "networkidle" });
+  await page.locator("[data-lab-title]", { hasText: "សួស្តី containers" }).waitFor({ timeout: 8000 });
+  await page.locator("[data-lab-body] .copy-btn").first().waitFor();
+  await page.locator("[data-lab-body] .copy-btn").first().click();
+  await page
+    .locator("[data-lab-body] .copy-btn", { hasText: "បានចម្លង" })
+    .first()
+    .waitFor({ timeout: 3000 });
+  const readerCopied = await page.evaluate(() => navigator.clipboard.readText());
+  assert(
+    readerCopied.includes("docker run --rm hello-world"),
+    "Khmer lab reader copy button writes the same command"
+  );
+}
+
 async function main() {
   const { proc, base } = await startServer();
   let browser;
@@ -324,6 +420,11 @@ async function main() {
     await withPage(browser, desktop, (page) => checkPagerKeys(page, base));
     await withPage(browser, desktop, (page) => checkCachedHandbookPaints(page, base));
     await withPage(browser, desktop, (page) => checkCopyButton(page, base), {
+      permissions: ["clipboard-read", "clipboard-write"],
+    });
+    await withPage(browser, desktop, (page) => checkKhmerHandbookAndSearch(page, base));
+    await withPage(browser, desktop, (page) => checkKhmerLabPrefetchAndPager(page, base));
+    await withPage(browser, desktop, (page) => checkKhmerCopyButton(page, base), {
       permissions: ["clipboard-read", "clipboard-write"],
     });
   } catch (err) {
