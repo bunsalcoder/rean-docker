@@ -52,7 +52,7 @@ English site copies must match the handbook and lab READMEs. After editing eithe
 ```bash
 make sync    # copy sources → web/content/en/
 make check   # fail if anything drifted
-make ci-local    # check-all + static pages + sitemap + search index (CI content gate)
+make ci-local    # check-all + sitemap + Playwright browser (+ digests if Docker)
 make smoke          # optional: compose smoke for labs 04, 05, 09, 12, 13
 make smoke-concept  # optional: run.sh helpers for labs 01, 02, 06, 07, 08, 10, 11, 14
 ```
