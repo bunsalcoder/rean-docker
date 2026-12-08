@@ -7,7 +7,7 @@
 ## Checklist
 
 - [ ] Target branch is **`develop`** (not `main`, unless this is a promote PR)
-- [ ] `make ci-local` passes locally (preferred one-shot: sync + checks + sitemap dirty-tree; digests when Docker is up)
+- [ ] `make ci-local` passes locally (preferred one-shot: sync + checks + sitemap dirty-tree + Playwright; digests when Docker is up)
 - [ ] English content synced if handbook/lab READMEs changed (`make sync` / `make check`)
 - [ ] Khmer structure + parity still green (`make check-km` / `make check-km-parity`) when KM files changed
 - [ ] Lab callouts present if you edited a lab (`make check-lab-callouts`)
