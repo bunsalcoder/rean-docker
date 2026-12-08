@@ -36,7 +36,7 @@ help:
 	@echo "  make refresh-digests-check # fail if Lab 13 Compose digests drifted from Hub"
 	@echo "  make smoke         # compose smoke via labs 04, 05, 09, 12, 13 run.sh"
 	@echo "  make smoke-concept # run.sh helpers for labs 01–03, 06–08, 10, 11, 14"
-	@echo "  make ci-local      # check-all + shell + secrets + sitemap dirty-tree (Docker smokes optional)"
+	@echo "  make ci-local      # check-all + shell + secrets + sitemap dirty-tree (+ digests if Docker)"
 	@echo ""
 	@echo "Override port:  make serve PORT=8080"
 
@@ -137,6 +137,11 @@ smoke-concept:
 	./scripts/smoke_concept_labs.sh
 
 ci-local: check-all check-shell check-secrets sitemap check-site-artifacts
+	@if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then \
+		$(MAKE) refresh-digests-check; \
+	else \
+		echo "SKIP: refresh-digests-check (Docker not available)"; \
+	fi
 	@echo ""
 	@echo "ci-local passed (content + shell + secrets + sitemap + search index + static pages)."
 	@echo "Optional with Docker:  make smoke && make smoke-concept"
