@@ -36,14 +36,8 @@ jobs:
           # Sitemap lastmod is the latest content commit, which a depth-1 clone
           # misreports as HEAD for every path.
           fetch-depth: 0
-      - name: Sync English site copies from sources
+      - name: Generate English site copies from sources
         run: ./scripts/sync_en_content.sh
-      - name: Verify English content matches committed sources
-        run: |
-          if ! git diff --exit-code -- web/content/en; then
-            echo "::error::web/content/en drifted after sync. Run: make sync && commit the results."
-            exit 1
-          fi
       - name: Generate static pages, sitemap, robots.txt, and search indexes
         run: ./scripts/site_artifacts.sh generate
       - name: Verify generated site artifacts are committed

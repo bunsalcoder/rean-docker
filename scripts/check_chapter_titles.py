@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from ensure_en_content import ensure_en_content  # noqa: E402
 from rean_routes import chapter_match_pattern, load_manifest  # noqa: E402
 
 GUIDES = {
@@ -102,6 +103,7 @@ def check_locale(locale: str, chapters: list[dict]) -> int:
 
 
 def main() -> int:
+    ensure_en_content()
     chapters = load_manifest()["chapters"]
     fail = 0
     for locale in ("en", "km"):

@@ -10,6 +10,10 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from ensure_en_content import ensure_en_content  # noqa: E402
+
 
 class PagesLikeHandler(SimpleHTTPRequestHandler):
     def send_error(self, code, message=None, explain=None):
@@ -46,6 +50,9 @@ def main() -> int:
     directory = str(args.directory.resolve())
     if not Path(directory).is_dir():
         raise SystemExit(f"Not a directory: {directory}")
+
+    # SPA readers fetch ./content/en/*.md; those files are generated.
+    ensure_en_content()
 
     handler = partial(PagesLikeHandler, directory=directory)
     with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as httpd:

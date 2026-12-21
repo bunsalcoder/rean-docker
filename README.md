@@ -34,7 +34,7 @@ Use the **EN / ខ្មែរ** control in the header to switch language. Choic
 
 Localized lesson Markdown lives under:
 
-- `web/content/en/` — English handbook + labs
+- `web/content/en/` — generated English handbook + labs (`make sync`; not committed)
 - `web/content/km/` — Khmer handbook + labs
 
 If a Khmer file is missing, the site falls back to English for that page.
@@ -47,17 +47,17 @@ If a Khmer file is missing, the site falls back to English for that page.
 
 It covers containerization foundations (beginner), commands, Compose, volumes, networks, multi-stage builds, production habits, security, a special deploy/CI/CD chapter, and a capstone project.
 
-English site copies must match the handbook and lab READMEs. After editing either source, sync (or verify) with:
+English lessons are authored in the handbook and lab READMEs. The site copies under `web/content/en/` are generated from those sources (`make serve`, `make sitemap`, and CI recreate them). After editing either source:
 
 ```bash
-make sync    # copy sources → web/content/en/
-make check   # fail if anything drifted
+make sync    # generate web/content/en/ (needed before VS Code Live Server)
+make sitemap # regenerate crawlable HTML, sitemap, and search indexes
 make ci-local    # check-all + sitemap dirty-tree + Playwright browser (+ digests if Docker)
 make smoke          # optional: compose smoke for labs 04, 05, 09, 12, 13
 make smoke-concept  # optional: run.sh helpers for labs 01, 02, 06, 07, 08, 10, 11, 14
 ```
 
-Or run the scripts directly: `./scripts/sync_en_content.sh` / `./scripts/check_content_sync.sh`.
+`make serve` generates the English copies for you. Or run the scripts directly: `./scripts/sync_en_content.sh` / `./scripts/check_content_sync.sh`.
 
 ### Khmer content
 

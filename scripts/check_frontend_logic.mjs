@@ -226,6 +226,10 @@ assert(guideRuntime.includes("loadReanGuide") && guideRuntime.includes("splitSec
 assert(genStatic.includes("splitGuideForReader") && genStatic.includes("Guide.chapterSummary"), "static pages use ReanGuide split + summary");
 assert(!genStatic.includes("function chapterStarts") && !genStatic.includes("function chapterSummary"), "static pages no longer reimplement the handbook splitter");
 assert(genSearch.includes("split_guide.mjs"), "search index uses the shared handbook splitter");
+assert(genStatic.includes("sync_en_content.sh"), "static pages generate English site copies");
+assert(genSearch.includes("ensure_en_content"), "search index generates English site copies");
+const gitignore = readFileSync(join(ROOT, ".gitignore"), "utf8");
+assert(gitignore.includes("web/content/en/"), "generated English copies stay out of git");
 assert(typeof Guide.expandSearchTerms === "function", "expandSearchTerms exported");
 const composeTerms = Guide.expandSearchTerms("compose");
 assert(

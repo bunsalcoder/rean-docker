@@ -8,7 +8,7 @@
 
 - [ ] Target branch is **`develop`** (not `main`, unless this is a promote PR)
 - [ ] `make ci-local` passes locally (preferred one-shot: sync + checks + sitemap dirty-tree + Playwright; digests when Docker is up)
-- [ ] English content synced if handbook/lab READMEs changed (`make sync` / `make check`)
+- [ ] Handbook/lab README edits are the English source (`make sync` generates `web/content/en/`; do not commit those copies)
 - [ ] Khmer structure + parity still green (`make check-km` / `make check-km-parity`) when KM files changed
 - [ ] Lab callouts present if you edited a lab (`make check-lab-callouts`)
 - [ ] **Required after content/route edits:** `make sitemap` and commit `web/learn/`, `web/lab/`, `web/sitemap.xml`, `web/robots.txt`, `web/assets/search-index-*.json` (CI fails on drift)

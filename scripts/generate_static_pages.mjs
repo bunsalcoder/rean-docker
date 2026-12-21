@@ -5,6 +5,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { enhanceCalloutsHtml } from "./enhance_callouts_html.mjs";
@@ -224,7 +225,18 @@ function pairBlock({ label, linksHtml, hintHtml = "" }) {
   return `<div class="pair-cta"><span class="pair-cta-label">${escapeHtml(label)}</span>${linksHtml}${hintHtml}</div>`;
 }
 
+function ensureEnContent() {
+  const result = spawnSync("bash", [path.join(ROOT, "scripts/sync_en_content.sh"), "--quiet"], {
+    cwd: ROOT,
+    stdio: "inherit",
+  });
+  if (result.status !== 0) {
+    throw new Error("Failed to generate web/content/en from handbook and lab READMEs");
+  }
+}
+
 function main() {
+  ensureEnContent();
   const routes = loadJson(path.join(WEB, "assets/routes.json"));
   const chapterIds = routes.chapters.map((c) => String(c.id));
   const labIds = routes.labs.map((l) => String(l.id));

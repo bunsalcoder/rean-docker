@@ -1,5 +1,7 @@
 .env
 **/.env
+# Generated from docs/DOCKER_FROM_ZERO_TO_HERO.md and labs/*/README.md
+web/content/en/
 node_modules/
 **/node_modules/
 dist/

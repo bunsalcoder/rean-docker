@@ -19,6 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 CONTENT = WEB / "content"
 LABS = ROOT / "labs"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from ensure_en_content import ensure_en_content  # noqa: E402
 
 ATTR_RE = re.compile(
     r"""(?P<attr>\b(?:href|src|srcset)\s*=\s*)(?P<q>["'])(?P<val>[^"']+)(?P=q)""",
@@ -117,6 +120,7 @@ def check_exists(
 
 
 def main() -> int:
+    ensure_en_content()
     failures: list[str] = []
 
     for html in sorted(WEB.rglob("*.html")):

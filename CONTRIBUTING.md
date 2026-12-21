@@ -1,6 +1,6 @@
 # Contributing
 
-Handbook English is canonical in `docs/DOCKER_FROM_ZERO_TO_HERO.md`. Lab English is canonical in each `labs/*/README.md`. The site copies under `web/content/en/` must match those sources.
+Handbook English is canonical in `docs/DOCKER_FROM_ZERO_TO_HERO.md`. Lab English is canonical in each `labs/*/README.md`. `web/content/en/` is generated from those sources and is not committed.
 
 ## Branch workflow
 
@@ -30,13 +30,15 @@ Required checks for contributors: keep **CI** green on PRs into `develop`. Pages
 
 ## Edit English, then sync
 
-**Quick path (one lab README):** edit `labs/<id>/README.md` → update matching Khmer callouts/structure in `web/content/km/labs/<id>.md` → `make sync && make sitemap && make ci-local`. Commit the synced EN copies plus regenerated `web/learn/`, `web/lab/`, sitemap, and search indexes.
+**Quick path (one lab README):** edit `labs/<id>/README.md` → update matching Khmer callouts/structure in `web/content/km/labs/<id>.md` → `make sitemap && make ci-local`. Commit the regenerated `web/learn/`, `web/lab/`, sitemap, and search indexes. Do not commit `web/content/en/`.
 
 ```bash
 # after changing the handbook or a lab README:
-make sync    # copy sources → web/content/en/
-make check   # fail if anything drifted
+make sync    # generate web/content/en/ (make serve / sitemap / CI also do this)
+make check   # generate copies, then fail if a source is missing
 ```
+
+VS Code / Cursor Live Server does not generate those copies. Run `make sync` before opening `web/` that way, or use `make serve`.
 
 ## Khmer
 
@@ -55,7 +57,7 @@ make check-km-parity  # checklist/code-fence counts + teaching invariants (IMAGE
 make check-km-headings  # fail if Khmer handbook ###/#### titles are Latin-only
 make check-links # HTML/CSS/MD local link targets + labs/<id> mentions
 make check-chapter-titles  # fail if chapter.* UI strings drift from handbook headings
-make check-all   # sync/KM/titles/callouts/i18n/routes/links/vendor/site smoke/frontend logic/shell/secrets
+make check-all   # generate EN copies + KM/titles/callouts/i18n/routes/links/vendor/site smoke/frontend logic/shell/secrets
 make check-browser  # Playwright EN/KM reader flows (Node ≥20; downloads Chromium on first run)
 make check-shell # ShellCheck (skips if not installed; CI always runs it)
 make ci-local    # check-all + sitemap dirty-tree + check-browser
@@ -121,7 +123,7 @@ make sitemap       # static chapter/lab HTML + sitemap + search indexes
 make check-routes
 ```
 
-`make sitemap` runs `scripts/site_artifacts.sh generate` (npm ci in `web/`, static HTML, sitemap, robots.txt, search indexes) so crawlable pages under `web/learn/` and `web/lab/` stay in sync with Markdown. Commit those files with the sitemap/search indexes. CI and Pages both call the same script, then `make check-site-artifacts` (dirty-tree gate).
+`make sitemap` runs `scripts/site_artifacts.sh generate` (English copies, npm ci in `web/`, static HTML, sitemap, robots.txt, search indexes) so crawlable pages under `web/learn/` and `web/lab/` stay in sync with Markdown. Commit those files with the sitemap/search indexes. CI and Pages both call the same script, then `make check-site-artifacts` (dirty-tree gate).
 
 `make check-secrets` runs gitleaks with `.gitleaks.toml`. Intentional teaching secrets (Labs 04 / 07 / 11 and `.env.example`) are allowlisted — real-looking credentials elsewhere still fail CI.
 

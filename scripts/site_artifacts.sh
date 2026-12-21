@@ -24,6 +24,8 @@ ARTIFACT_PATHS=(
 )
 
 generate() {
+  # English Markdown under web/content/en/ is a build output.
+  ./scripts/sync_en_content.sh --quiet
   # Subshell so cwd stays repo root for the Python generators.
   (cd web && npm ci --ignore-scripts)
   (cd web && node ../scripts/generate_static_pages.mjs)
