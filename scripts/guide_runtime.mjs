@@ -21,8 +21,10 @@ export function loadReanGuide(guideJsPath = GUIDE_JS) {
     filename: "guide.js",
   });
   const guide = sandbox.window.ReanGuide;
-  if (!guide?.splitSections || !guide?.chapterSummary) {
-    throw new Error("guide.js did not export ReanGuide.splitSections / chapterSummary");
+  if (!guide?.splitSections || !guide?.chapterSummary || !guide?.matchCalloutLabel) {
+    throw new Error(
+      "guide.js did not export ReanGuide.splitSections / chapterSummary / matchCalloutLabel"
+    );
   }
   return guide;
 }

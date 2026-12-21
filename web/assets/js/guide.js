@@ -185,35 +185,50 @@
     syncChecklistProgress(scope, boxes);
   }
 
+  /** EN + KM callout labels shared by the reader and static page generator. */
+  const CALLOUT_KINDS = [
+    {
+      re: /^(expected\s*output|លទ្ធផលដែលរំពឹងទុក)\s*:?\s*$/i,
+      kind: "expected",
+      collapsible: true,
+    },
+    {
+      re: /^(common\s*error|កំហុសទូទៅ)\s*:?\s*$/i,
+      kind: "error",
+      collapsible: true,
+    },
+    {
+      re: /^(hint|tip|គន្លឹះ|ណែនាំ)\s*:?\s*$/i,
+      kind: "hint",
+      collapsible: false,
+    },
+    {
+      re: /^(pitfall|អន្ទាក់)\s*:?\s*$/i,
+      kind: "pitfall",
+      collapsible: false,
+    },
+  ];
+
+  /**
+   * @param {string} titleText label with an optional trailing colon
+   * @returns {{ kind: string, collapsible: boolean } | null}
+   */
+  function matchCalloutLabel(titleText) {
+    const label = String(titleText || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/:$/, "")
+      .trim();
+    const match = CALLOUT_KINDS.find((row) => row.re.test(label));
+    return match ? { kind: match.kind, collapsible: match.collapsible } : null;
+  }
+
   /**
    * Turn labeled blockquotes into callout / details widgets.
    * Recognizes EN + KM strong labels: Tip, Hint, Expected output, Common error, Pitfall.
    */
   function enhanceCallouts(root) {
     if (!root) return;
-
-    const KIND = [
-      {
-        re: /^(expected\s*output|លទ្ធផលដែលរំពឹងទុក)\s*:?\s*$/i,
-        kind: "expected",
-        collapsible: true,
-      },
-      {
-        re: /^(common\s*error|កំហុសទូទៅ)\s*:?\s*$/i,
-        kind: "error",
-        collapsible: true,
-      },
-      {
-        re: /^(hint|tip|គន្លឹះ|ណែនាំ)\s*:?\s*$/i,
-        kind: "hint",
-        collapsible: false,
-      },
-      {
-        re: /^(pitfall|អន្ទាក់)\s*:?\s*$/i,
-        kind: "pitfall",
-        collapsible: false,
-      },
-    ];
 
     root.querySelectorAll("blockquote").forEach((bq) => {
       if (bq.closest(".md-callout")) return;
@@ -222,9 +237,8 @@
       const strong = first.querySelector(":scope > strong");
       if (!strong) return;
 
-      const label = (strong.textContent || "").replace(/\s+/g, " ").trim();
-      const titleText = label.replace(/:$/, "").trim();
-      const match = KIND.find((row) => row.re.test(titleText));
+      const titleText = (strong.textContent || "").replace(/\s+/g, " ").trim().replace(/:$/, "").trim();
+      const match = matchCalloutLabel(titleText);
       if (!match) return;
 
       strong.remove();
@@ -536,6 +550,7 @@
     checklistStorageKey,
     enhanceChecklists,
     enhanceCallouts,
+    matchCalloutLabel,
     enhanceCodeBlocks,
     expandSearchTerms,
   };
