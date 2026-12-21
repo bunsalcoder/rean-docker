@@ -85,6 +85,17 @@ assert(Guide && typeof Guide.splitSections === "function", "ReanGuide.splitSecti
 assert(typeof Guide.checklistIndexKey === "function", "checklistIndexKey exported");
 assert(typeof Guide.normalizeChecklistSaved === "function", "normalizeChecklistSaved exported");
 assert(typeof Guide.enhanceCallouts === "function", "enhanceCallouts exported");
+assert(typeof Guide.matchCalloutLabel === "function", "matchCalloutLabel exported");
+assert(Guide.matchCalloutLabel("Expected output:")?.kind === "expected", "Expected output maps to expected");
+assert(Guide.matchCalloutLabel("Common error")?.collapsible === true, "Common error is collapsible");
+assert(Guide.matchCalloutLabel("Tip")?.kind === "hint" && Guide.matchCalloutLabel("Tip")?.collapsible === false, "Tip maps to a static hint");
+assert(Guide.matchCalloutLabel("Pitfall")?.kind === "pitfall", "Pitfall maps to pitfall");
+assert(Guide.matchCalloutLabel("លទ្ធផលដែលរំពឹងទុក")?.kind === "expected", "Khmer Expected output maps to expected");
+assert(Guide.matchCalloutLabel("កំហុសទូទៅ")?.kind === "error", "Khmer Common error maps to error");
+assert(Guide.matchCalloutLabel("គន្លឹះ")?.kind === "hint", "Khmer hint maps to hint");
+assert(Guide.matchCalloutLabel("ណែនាំ")?.kind === "hint", "Khmer tip maps to hint");
+assert(Guide.matchCalloutLabel("អន្ទាក់")?.kind === "pitfall", "Khmer pitfall maps to pitfall");
+assert(Guide.matchCalloutLabel("Note") == null, "unknown labels stay ordinary blockquotes");
 assert(typeof Guide.enhanceCodeBlocks === "function", "enhanceCodeBlocks exported");
 
 const chapters = mockChaptersFromRoutes();
@@ -383,6 +394,25 @@ assert(genStatic.includes("pairHtml") || genStatic.includes("pair-cta"), "static
 assert(genStatic.includes("data-checklist-scope"), "static pages expose checklist scope");
 assert(genStatic.includes("static.readerHint"), "static pages bake checklist hint");
 
+const enhanceCalloutsSrc = readFileSync(join(ROOT, "scripts/enhance_callouts_html.mjs"), "utf8");
+assert(enhanceCalloutsSrc.includes("matchCalloutLabel"), "static callouts use the shared label matcher");
+assert(!enhanceCalloutsSrc.includes("expected\\s*output"), "static callouts no longer reimplement EN/KM label regexes");
+const labCalloutSrc = readFileSync(join(ROOT, "scripts/check_lab_callouts.sh"), "utf8");
+for (const label of [
+  "Expected output",
+  "Common error",
+  "Hint",
+  "Tip",
+  "Pitfall",
+  "លទ្ធផលដែលរំពឹងទុក",
+  "កំហុសទូទៅ",
+  "គន្លឹះ",
+  "ណែនាំ",
+  "អន្ទាក់",
+]) {
+  assert(labCalloutSrc.includes(label), `lab callout check still looks for ${label}`);
+  assert(Guide.matchCalloutLabel(label), `lab callout label ${label} matches the shared matcher`);
+}
 const { enhanceCalloutsHtml } = await import(
   pathToFileURL(join(ROOT, "scripts/enhance_callouts_html.mjs")).href
 );

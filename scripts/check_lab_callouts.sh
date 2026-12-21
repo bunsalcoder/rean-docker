@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fail if any lab README (EN source or KM site copy) lacks a teaching callout.
-# Labels must match web/assets/js/guide.js enhanceCallouts.
+# Labels must match ReanGuide.matchCalloutLabel in web/assets/js/guide.js.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
