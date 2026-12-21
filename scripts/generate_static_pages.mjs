@@ -8,11 +8,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { enhanceCalloutsHtml } from "./enhance_callouts_html.mjs";
+import { loadReanGuide, splitGuideForReader } from "./guide_runtime.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const WEB = path.join(ROOT, "web");
 const SITE = "https://bunsalcoder.github.io/rean-docker";
+const Guide = loadReanGuide();
 
 // Resolve marked from web/node_modules (run via: cd web && node .../generate_static_pages.mjs)
 const require = createRequire(path.join(WEB, "package.json"));
@@ -64,146 +66,12 @@ function escapeAttr(s) {
   return escapeHtml(s).replace(/'/g, "&#39;");
 }
 
-function chapterMatchers(chapters) {
-  return (chapters || []).map((ch) => {
-    const id = String(ch.id);
-    const source = ch.match || (/^\d+$/.test(id) ? `^## ${id}\\. ` : null);
-    if (!source) throw new Error(`Chapter ${id} needs match in routes.json`);
-    return { id, re: new RegExp(source) };
-  });
-}
-
-function chapterStarts(lines, chapters) {
-  const toc = /^## (Table of contents|តារាងខ្លឹមសារ)$/;
-  const matchers = chapterMatchers(chapters);
-  const starts = [];
-  for (let i = 0; i < lines.length; i++) {
-    for (const m of matchers) {
-      if (m.re.test(lines[i])) {
-        starts.push({ id: m.id, index: i });
-        break;
-      }
-    }
-  }
-  starts.sort((a, b) => a.index - b.index);
-
-  return starts.map((s, i) => {
-    let end = i + 1 < starts.length ? starts[i + 1].index : lines.length;
-    if (s.id === "how-to-use") {
-      const tocAt = lines.findIndex((line, idx) => idx > s.index && toc.test(line));
-      if (tocAt !== -1) end = tocAt;
-    }
-    let body = lines.slice(s.index, end).join("\n").trim();
-    body = body.replace(/^##\s.+\n+/, "");
-    return { id: s.id, body };
-  });
-}
-
-function splitGuide(markdown, chapters) {
-  return chapterStarts(markdown.split("\n"), chapters);
-}
-
 function staticName(id, locale) {
   return locale === "km" ? `${id}.km.html` : `${id}.html`;
 }
 
 function absUrl(relPath) {
   return `${SITE}/${relPath}`;
-}
-
-function plainInline(text) {
-  return String(text || "")
-    .replace(/\[([^\]]*)\]\([^)]+\)/g, "$1")
-    .replace(/`([^`]+)`/g, "$1")
-    .replace(/\*\*([^*]+)\*\*/g, "$1")
-    .replace(/\*([^*]+)\*/g, "$1")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function clipSummary(text, max = 160) {
-  const clean = String(text || "").replace(/\s+/g, " ").trim();
-  if (clean.length <= max) return clean;
-  const cut = clean.slice(0, max);
-  const space = cut.lastIndexOf(" ");
-  const base = (space > 80 ? cut.slice(0, space) : cut).replace(/[.,;:]$/, "").trim();
-  return `${base}…`;
-}
-
-/** Keep in sync with endsSentence / joinParts in web/assets/js/guide.js. */
-function endsSentence(part) {
-  return /[.!?។]["'”’)\]]*$/.test(part);
-}
-
-function joinParts(parts, listish) {
-  if (!listish || parts.length < 2) return parts.join(" ");
-  let text = parts[0];
-  for (let i = 1; i < parts.length; i += 1) {
-    text += endsSentence(parts[i - 1]) ? " " : ". ";
-    text += parts[i];
-  }
-  return text;
-}
-
-/** Keep in sync with ReanGuide.chapterSummary in web/assets/js/guide.js. */
-function chapterSummary(md) {
-  const source = String(md || "");
-  const withoutFences = source.replace(/```[\s\S]*?```/g, "\n");
-  const prose = [];
-  for (const raw of withoutFences.split(/\n{2,}/)) {
-    const lines = raw.split("\n").map((line) => line.trim()).filter(Boolean);
-    if (!lines.length) continue;
-    if (lines.every((line) => /^#{1,6}\s/.test(line))) continue;
-    if (lines.every((line) => /^(-{3,}|\*{3,}|_{3,})$/.test(line))) continue;
-    if (lines.every((line) => /^\|/.test(line))) continue;
-    const parts = lines
-      .map((line) =>
-        plainInline(
-          line
-            .replace(/^>\s?/, "")
-            .replace(/^[-*]\s+\[[ xX]\]\s+/, "")
-            .replace(/^[-*]\s+/, "")
-            .replace(/^\d+\.\s+/, "")
-        )
-      )
-      .filter(Boolean);
-    const listish = lines.every((line) => /^([-*]|\d+\.)\s+/.test(line));
-    const text = joinParts(parts, listish);
-    if (!text) continue;
-    if (text.length < 80 && !/[.!?។]/.test(text)) continue;
-    prose.push(text);
-  }
-  if (prose.length) return clipSummary(prose[0]);
-
-  const rows = [];
-  for (const line of source.split("\n")) {
-    const trimmed = line.trim();
-    if (!trimmed.startsWith("|")) continue;
-    const cells = trimmed.split("|").map((cell) => plainInline(cell)).filter(Boolean);
-    if (!cells.length || cells.every((cell) => /^:?-{3,}:?$/.test(cell))) continue;
-    rows.push(cells);
-  }
-  if (rows.length >= 2) {
-    const bits = rows.slice(1, 4).map((cells) =>
-      cells.length > 1 ? `${cells[0]}: ${cells.slice(1).join(", ")}` : cells[0]
-    );
-    return clipSummary(bits.join(". "));
-  }
-
-  const fence = source.match(/```[\s\S]*?```/);
-  if (fence) {
-    const comments = [];
-    for (const line of fence[0].split("\n")) {
-      const match = line.match(/^\s*#\s+(.+)$/);
-      if (!match) continue;
-      const label = plainInline(match[1]);
-      // Section labels, not commented-out commands (`# cosign verify …`).
-      if (!/^[A-Z0-9\u1780-\u17FF]/.test(label)) continue;
-      comments.push(label);
-    }
-    if (comments.length >= 2) return clipSummary(comments.join(", "));
-  }
-  return "";
 }
 
 function renderMarkdownBody(md) {
@@ -376,7 +244,7 @@ function main() {
   for (const locale of ["en", "km"]) {
     const strings = locale === "km" ? kmMap : enMap;
     const guide = read(path.join(WEB, "content", locale, "guide.md"));
-    const chapters = splitGuide(guide, routes.chapters);
+    const chapters = splitGuideForReader(guide, routes.chapters);
     const byId = new Map(chapters.map((c) => [c.id, c]));
 
     const ordered = chapterIds.map((id) => {
@@ -398,7 +266,7 @@ function main() {
           ? `./learn.html?c=${encodeURIComponent(ch.id)}&lang=km`
           : `./learn.html?c=${encodeURIComponent(ch.id)}`;
       const description =
-        chapterSummary(ch.body) ||
+        Guide.chapterSummary(ch.body) ||
         strings["learn.description"] ||
         "rean-docker Docker curriculum";
 
@@ -462,7 +330,7 @@ function main() {
       const title = strings[`labMeta.${id}`] || id;
       const num = id.slice(0, 2);
       const description =
-        strings[`labs.${num}.desc`] || chapterSummary(md) || title;
+        strings[`labs.${num}.desc`] || Guide.chapterSummary(md) || title;
       return { id, title, body: md, description };
     });
 

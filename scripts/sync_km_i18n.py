@@ -6,9 +6,14 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from rean_routes import chapter_match_pattern, load_manifest  # noqa: E402
+
 GUIDE = ROOT / "web/content/km/guide.md"
 I18N_KM = ROOT / "web/assets/js/i18n-km.js"
 GUIDE_JS = ROOT / "web/assets/js/guide.js"
@@ -46,17 +51,22 @@ def main() -> None:
     GUIDE.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     chapters: dict[str, str] = {}
-    for line in lines:
-        m = re.match(r"^## (\d+)\. (.+)$", line)
-        if m:
-            chapters[m.group(1)] = m.group(2).strip()
-            continue
-        if line.startswith("## ") and line != PURE_TOC and "Table of contents" not in line:
-            if "how-to-use" not in chapters:
-                chapters["how-to-use"] = line[3:].strip()
+    manifest = load_manifest()["chapters"]
+    for chapter in manifest:
+        chapter_id = str(chapter["id"])
+        pattern = re.compile(chapter_match_pattern(chapter))
+        for line in lines:
+            if not pattern.match(line):
+                continue
+            heading = line[3:].strip()
+            if chapter_id.isdigit():
+                heading = re.sub(rf"^{re.escape(chapter_id)}\.\s+", "", heading)
+            chapters[chapter_id] = heading
+            break
 
-    if "how-to-use" not in chapters or any(str(i) not in chapters for i in range(1, 21)):
-        raise SystemExit(f"Unexpected chapter parse: {sorted(chapters)}")
+    missing = [str(ch["id"]) for ch in manifest if str(ch["id"]) not in chapters]
+    if missing:
+        raise SystemExit(f"Unexpected chapter parse, missing: {missing}")
 
     raw = subprocess.check_output(
         [
@@ -72,9 +82,8 @@ def main() -> None:
         text=True,
     )
     obj = json.loads(raw)
-    obj["chapter.how-to-use"] = chapters["how-to-use"]
-    for i in range(1, 21):
-        obj[f"chapter.{i}"] = chapters[str(i)]
+    for chapter_id, title in chapters.items():
+        obj[f"chapter.{chapter_id}"] = title
 
     I18N_KM.write_text(
         "/* Khmer UI strings for rean-docker. Loaded before i18n.js */\n"
@@ -94,6 +103,9 @@ def main() -> None:
     print("TOC:", PURE_TOC)
     print("how-to-use:", chapters["how-to-use"])
     print("chapter.1:", chapters["1"])
+    print("weekly-plan:", chapters["weekly-plan"])
+    print("glossary:", chapters["glossary"])
+    print("next-steps:", chapters["next-steps"])
     print("i18n keys:", len(obj))
 
 

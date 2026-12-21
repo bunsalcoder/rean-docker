@@ -42,6 +42,8 @@ jobs:
         run: ./scripts/check_lab_callouts.sh
       - name: Verify EN/KM UI i18n keys and references
         run: python3 ./scripts/check_i18n_keys.py
+      - name: Verify chapter titles match handbook headings
+        run: python3 ./scripts/check_chapter_titles.py
       - name: Verify routes.js matches routes.json
         run: ./scripts/check_routes_sync.sh
       - name: Verify local site links

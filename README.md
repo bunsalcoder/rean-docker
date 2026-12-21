@@ -52,7 +52,7 @@ English site copies must match the handbook and lab READMEs. After editing eithe
 ```bash
 make sync    # copy sources → web/content/en/
 make check   # fail if anything drifted
-make ci-local    # check-all + sitemap + Playwright browser (+ digests if Docker)
+make ci-local    # check-all + sitemap dirty-tree + Playwright browser (+ digests if Docker)
 make smoke          # optional: compose smoke for labs 04, 05, 09, 12, 13
 make smoke-concept  # optional: run.sh helpers for labs 01, 02, 06, 07, 08, 10, 11, 14
 ```
@@ -73,7 +73,7 @@ make check-all   # run English + Khmer structure + parity + link checks
 
 - every English content file has a non-empty Khmer counterpart (and flags orphan Khmer files),
 - the Khmer handbook keeps the same numbered chapters (`## 1.` … `## N.`) as English,
-- the intro (**How to use**) and **Table of contents** headings exist so the reader can split the guide.
+- the intro (**How to use**), **Table of contents**, and appendix headings (weekly plan, glossary, next steps) exist so the reader can split the guide.
 
 `make check-km-parity` (`./scripts/check_km_parity.sh`) additionally flags drift in lab checklist counts, code-fence counts, and key teaching strings (e.g. `IMAGE_REF`, optional helper hints) that must stay aligned across languages.
 
