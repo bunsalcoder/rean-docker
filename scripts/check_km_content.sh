@@ -13,6 +13,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
+./scripts/sync_en_content.sh --quiet
+
 EN_DIR="web/content/en"
 KM_DIR="web/content/km"
 

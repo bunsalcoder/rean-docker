@@ -5,10 +5,10 @@ PORT ?= 5501
 
 help:
 	@echo "rean-docker make targets:"
-	@echo "  make serve         # serve web/ on http://127.0.0.1:$(PORT) (Pages-like 404)"
-	@echo "  make sync          # copy handbook + lab READMEs → web/content/en/"
+	@echo "  make serve         # generate EN copies, then serve web/ on http://127.0.0.1:$(PORT)"
+	@echo "  make sync          # generate web/content/en/ from the handbook + lab READMEs"
 	@echo "  make sync-routes   # regenerate web/assets/js/routes.js from routes.json"
-	@echo "  make check         # fail if English site content drifted from sources"
+	@echo "  make check         # generate EN copies and fail if they do not match sources"
 	@echo "  make check-km      # fail if Khmer site content drifted from English structure"
 	@echo "  make check-km-parity  # fail if Khmer labs drift in checklists/code/invariants"
 	@echo "  make check-km-headings  # fail if Khmer handbook ###/#### titles are Latin-only"
@@ -41,7 +41,7 @@ help:
 	@echo ""
 	@echo "Override port:  make serve PORT=8080"
 
-serve:
+serve: sync
 	python3 ./scripts/serve_web.py --port $(PORT)
 
 bump-node-deps:
@@ -54,15 +54,15 @@ vendor-site:
 sync:
 	./scripts/sync_en_content.sh
 
-check:
+check: sync
 	./scripts/check_content_sync.sh
 
-check-km:
+check-km: sync
 	./scripts/check_km_content.sh
 
 check-all: check check-km check-km-parity check-km-headings check-lab-invariants check-lab-callouts check-i18n-keys check-chapter-titles check-routes check-links check-vendor-sri check-vendor-versions check-site-smoke check-frontend-logic check-shell check-secrets
 
-check-km-parity:
+check-km-parity: sync
 	./scripts/check_km_parity.sh
 
 check-km-headings:
@@ -77,7 +77,7 @@ check-lab-callouts:
 check-i18n-keys:
 	python3 ./scripts/check_i18n_keys.py
 
-check-chapter-titles:
+check-chapter-titles: sync
 	python3 ./scripts/check_chapter_titles.py
 
 check-shell:
@@ -86,7 +86,7 @@ check-shell:
 check-routes:
 	./scripts/check_routes_sync.sh
 
-check-links:
+check-links: sync
 	python3 ./scripts/check_site_links.py
 
 check-vendor-sri:
@@ -95,18 +95,18 @@ check-vendor-sri:
 check-vendor-versions:
 	./scripts/check_vendor_versions.sh
 
-check-site-smoke:
+check-site-smoke: sync
 	python3 ./scripts/check_site_smoke.py
 
 check-frontend-logic:
 	node ./scripts/check_frontend_logic.mjs
 
-check-browser:
+check-browser: sync
 	cd scripts/browser && npm ci
 	cd scripts/browser && npx playwright install chromium
 	node ./scripts/browser/check_reader.mjs
 
-static-pages:
+static-pages: sync
 	cd web && npm ci --ignore-scripts
 	cd web && node ../scripts/generate_static_pages.mjs
 

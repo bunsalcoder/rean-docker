@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Fail if English handbook/labs drift from the web content copies.
+# Fail if generated English site copies are missing or differ from sources.
+# web/content/en/ is a build output; run ./scripts/sync_en_content.sh first
+# (make serve, make sitemap, and CI do that automatically).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -17,6 +19,7 @@ check_pair() {
   fi
   if [[ ! -f "$dst" ]]; then
     echo "MISSING copy:   $dst"
+    echo "                generate it with: ./scripts/sync_en_content.sh"
     fail=1
     return
   fi
@@ -45,7 +48,7 @@ done
 echo
 if [[ "$fail" -ne 0 ]]; then
   echo "Content sync check failed."
-  echo "Fix drift manually, or run:  ./scripts/sync_en_content.sh"
+  echo "English site copies are generated. Run:  ./scripts/sync_en_content.sh"
   exit 1
 fi
 

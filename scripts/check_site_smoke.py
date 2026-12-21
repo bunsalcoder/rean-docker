@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from ensure_en_content import ensure_en_content  # noqa: E402
 from rean_routes import chapter_ids, lab_ids, load_manifest  # noqa: E402
 from serve_web import PagesLikeHandler  # noqa: E402
 
@@ -60,6 +61,7 @@ def fetch(url: str) -> tuple[int, str]:
 
 
 def main() -> int:
+    ensure_en_content()
     data = load_manifest()
     chapters = chapter_ids(data)
     labs = lab_ids(data)

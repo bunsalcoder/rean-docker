@@ -16,6 +16,7 @@ OUT_DIR = WEB / "assets"
 SPLIT_GUIDE = Path(__file__).resolve().parent / "split_guide.mjs"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from ensure_en_content import ensure_en_content  # noqa: E402
 from rean_routes import lab_ids, load_manifest  # noqa: E402
 
 
@@ -76,6 +77,7 @@ def build_locale(locale: str, labs: list[str]) -> dict:
 
 
 def main() -> int:
+    ensure_en_content()
     data = load_manifest()
     labs = lab_ids(data)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
