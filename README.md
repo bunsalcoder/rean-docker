@@ -20,7 +20,7 @@ The live site deploys from **`main`** via GitHub Pages ([bunsalcoder.github.io/r
 Equivalent without Make:
 
 ```bash
-python3 ./scripts/serve_web.py --port 5501
+python3 ./scripts/site/serve_web.py --port 5501
 ```
 
 | Page | Purpose |
@@ -57,7 +57,7 @@ make smoke          # optional: compose smoke for labs 04, 05, 09, 12, 13
 make smoke-concept  # optional: run.sh helpers for labs 01, 02, 06, 07, 08, 10, 11, 14
 ```
 
-`make serve` generates the English copies for you. Or run the scripts directly: `./scripts/sync_en_content.sh` / `./scripts/check_content_sync.sh`.
+`make serve` generates the English copies for you. Or run the scripts directly: `./scripts/sync/sync_en_content.sh` / `./scripts/check/check_content_sync.sh`.
 
 ### Khmer content
 
@@ -69,15 +69,15 @@ make check-km-parity  # fail if Khmer labs drift in checklists, code blocks, or 
 make check-all   # run English + Khmer structure + parity + link checks
 ```
 
-`make check-km` (`./scripts/check_km_content.sh`) confirms that:
+`make check-km` (`./scripts/check/check_km_content.sh`) confirms that:
 
 - every English content file has a non-empty Khmer counterpart (and flags orphan Khmer files),
 - the Khmer handbook keeps the same numbered chapters (`## 1.` … `## N.`) as English,
 - the intro (**How to use**), **Table of contents**, and appendix headings (weekly plan, glossary, next steps) exist so the reader can split the guide.
 
-`make check-km-parity` (`./scripts/check_km_parity.sh`) additionally flags drift in lab checklist counts, code-fence counts, and key teaching strings (e.g. `IMAGE_REF`, optional helper hints) that must stay aligned across languages.
+`make check-km-parity` (`./scripts/check/check_km_parity.sh`) additionally flags drift in lab checklist counts, code-fence counts, and key teaching strings (e.g. `IMAGE_REF`, optional helper hints) that must stay aligned across languages.
 
-`make check-links` (`./scripts/check_site_links.py`) fails if HTML/CSS/Markdown under `web/` points at a missing local file (or mentions a missing `labs/<id>/` folder).
+`make check-links` (`./scripts/check/check_site_links.py`) fails if HTML/CSS/Markdown under `web/` points at a missing local file (or mentions a missing `labs/<id>/` folder).
 
 When you add a chapter or lab, translate the matching Khmer file (keeping the `## N.` numbered headings) and re-run `make check-all`. All content checks (including links) run in CI on every push and PR. See [CONTRIBUTING.md](CONTRIBUTING.md).
 

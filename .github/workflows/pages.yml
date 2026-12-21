@@ -37,11 +37,11 @@ jobs:
           # misreports as HEAD for every path.
           fetch-depth: 0
       - name: Generate English site copies from sources
-        run: ./scripts/sync_en_content.sh
+        run: ./scripts/sync/sync_en_content.sh
       - name: Generate static pages, sitemap, robots.txt, and search indexes
-        run: ./scripts/site_artifacts.sh generate
+        run: ./scripts/generate/site_artifacts.sh generate
       - name: Verify generated site artifacts are committed
-        run: ./scripts/site_artifacts.sh check
+        run: ./scripts/generate/site_artifacts.sh check
       # Pages artifact only when we will (or may) deploy — avoids fork-PR token limits.
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
         if: |

@@ -22,7 +22,7 @@ function assert(cond, msg) {
 
 function startServer() {
   return new Promise((resolve, reject) => {
-    const proc = spawn("python3", ["scripts/serve_web.py", "--port", "0"], {
+    const proc = spawn("python3", ["scripts/site/serve_web.py", "--port", "0"], {
       cwd: ROOT,
       env: { ...process.env, PYTHONUNBUFFERED: "1" },
       stdio: ["ignore", "pipe", "pipe"],

@@ -16,7 +16,7 @@ help:
 	@echo "  make check-lab-callouts    # fail if a lab README lacks Expected/Hint/Tip/Pitfall callout"
 	@echo "  make check-i18n-keys       # fail if EN/KM UI keys drift or JS references a missing key"
 	@echo "  make check-chapter-titles  # fail if chapter.* UI strings drift from handbook headings"
-	@echo "  make check-shell           # ShellCheck scripts/*.sh + labs/*/run.sh (skip if not installed)"
+	@echo "  make check-shell           # ShellCheck scripts/**/*.sh + labs/*/run.sh (skip if not installed)"
 	@echo "  make check-site-artifacts  # fail if sitemap/static HTML/search indexes drifted from git"
 	@echo "  make check-secrets         # fail on unexpected secrets (gitleaks; teaching labs allowlisted)"
 	@echo "  make check-routes  # fail if routes.js drifted from routes.json"
@@ -42,64 +42,64 @@ help:
 	@echo "Override port:  make serve PORT=8080"
 
 serve: sync
-	python3 ./scripts/serve_web.py --port $(PORT)
+	python3 ./scripts/site/serve_web.py --port $(PORT)
 
 bump-node-deps:
 	@test -n "$(PKG)" || (echo "Usage: make bump-node-deps PKG=express@^4.21.2" && exit 1)
-	./scripts/bump_shared_node_deps.sh "$(PKG)"
+	./scripts/labs/bump_shared_node_deps.sh "$(PKG)"
 
 vendor-site:
-	./scripts/vendor_site_libs.sh
+	./scripts/sync/vendor_site_libs.sh
 
 sync:
-	./scripts/sync_en_content.sh
+	./scripts/sync/sync_en_content.sh
 
 check: sync
-	./scripts/check_content_sync.sh
+	./scripts/check/check_content_sync.sh
 
 check-km: sync
-	./scripts/check_km_content.sh
+	./scripts/check/check_km_content.sh
 
 check-all: check check-km check-km-parity check-km-headings check-lab-invariants check-lab-callouts check-i18n-keys check-chapter-titles check-routes check-links check-vendor-sri check-vendor-versions check-site-smoke check-frontend-logic check-shell check-secrets
 
 check-km-parity: sync
-	./scripts/check_km_parity.sh
+	./scripts/check/check_km_parity.sh
 
 check-km-headings:
-	python3 ./scripts/check_km_headings.py
+	python3 ./scripts/check/check_km_headings.py
 
 check-lab-invariants:
-	./scripts/check_lab_invariants.sh
+	./scripts/check/check_lab_invariants.sh
 
 check-lab-callouts:
-	./scripts/check_lab_callouts.sh
+	./scripts/check/check_lab_callouts.sh
 
 check-i18n-keys:
-	python3 ./scripts/check_i18n_keys.py
+	python3 ./scripts/check/check_i18n_keys.py
 
 check-chapter-titles: sync
-	python3 ./scripts/check_chapter_titles.py
+	python3 ./scripts/check/check_chapter_titles.py
 
 check-shell:
-	./scripts/check_shell.sh
+	./scripts/check/check_shell.sh
 
 check-routes:
-	./scripts/check_routes_sync.sh
+	./scripts/check/check_routes_sync.sh
 
 check-links: sync
-	python3 ./scripts/check_site_links.py
+	python3 ./scripts/check/check_site_links.py
 
 check-vendor-sri:
-	./scripts/check_vendor_sri.sh
+	./scripts/check/check_vendor_sri.sh
 
 check-vendor-versions:
-	./scripts/check_vendor_versions.sh
+	./scripts/check/check_vendor_versions.sh
 
 check-site-smoke: sync
-	python3 ./scripts/check_site_smoke.py
+	python3 ./scripts/check/check_site_smoke.py
 
 check-frontend-logic:
-	node ./scripts/check_frontend_logic.mjs
+	node ./scripts/check/check_frontend_logic.mjs
 
 check-browser: sync
 	cd scripts/browser && npm ci
@@ -108,37 +108,37 @@ check-browser: sync
 
 static-pages: sync
 	cd web && npm ci --ignore-scripts
-	cd web && node ../scripts/generate_static_pages.mjs
+	cd web && node ../scripts/generate/generate_static_pages.mjs
 
 sitemap:
-	./scripts/site_artifacts.sh generate
+	./scripts/generate/site_artifacts.sh generate
 
 check-site-artifacts:
-	./scripts/site_artifacts.sh check
+	./scripts/generate/site_artifacts.sh check
 
 check-secrets:
-	./scripts/check_secrets.sh
+	./scripts/check/check_secrets.sh
 
 sync-routes:
-	python3 ./scripts/sync_routes_js.py
+	python3 ./scripts/sync/sync_routes_js.py
 
 sync-km-i18n:
-	python3 ./scripts/sync_km_i18n.py
+	python3 ./scripts/sync/sync_km_i18n.py
 
 sync-prod-dockerfiles:
-	./scripts/sync_prod_dockerfiles.sh
+	./scripts/sync/sync_prod_dockerfiles.sh
 
 refresh-digests:
-	./scripts/refresh_compose_digests.sh
+	./scripts/sync/refresh_compose_digests.sh
 
 refresh-digests-check:
-	./scripts/refresh_compose_digests.sh --check
+	./scripts/sync/refresh_compose_digests.sh --check
 
 smoke:
-	./scripts/smoke_labs.sh
+	./scripts/labs/smoke_labs.sh
 
 smoke-concept:
-	./scripts/smoke_concept_labs.sh
+	./scripts/labs/smoke_concept_labs.sh
 
 ci-local: check-all sitemap check-site-artifacts check-browser
 	@if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then \
