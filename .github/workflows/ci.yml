@@ -63,9 +63,9 @@ jobs:
           REGISTRY_OWNER=example IMAGE_REF=:sha-deadbee \
             docker compose -f labs/13-capstone/compose.prod.yaml config >/dev/null
       - name: Smoke-test Compose stacks
-        run: ./scripts/smoke_labs.sh
+        run: ./scripts/labs/smoke_labs.sh
       - name: Smoke-test concept lab helpers
-        run: ./scripts/smoke_concept_labs.sh
+        run: ./scripts/labs/smoke_concept_labs.sh
       - name: Scan lab images
         run: |
           set -euo pipefail

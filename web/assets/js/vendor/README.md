@@ -1,4 +1,4 @@
-Browser UMD builds used by `learn.html` and `lab.html`. No CDN. Script tags carry **SRI** (`integrity` + `crossorigin="anonymous"`); CI runs `./scripts/check_vendor_sri.sh`.
+Browser UMD builds used by `learn.html` and `lab.html`. No CDN. Script tags carry **SRI** (`integrity` + `crossorigin="anonymous"`); CI runs `./scripts/check/check_vendor_sri.sh`.
 
 | Package | Version | License | File |
 |---------|---------|---------|------|
@@ -8,7 +8,7 @@ Browser UMD builds used by `learn.html` and `lab.html`. No CDN. Script tags carr
 Versions are also pinned in `web/package.json` so Dependabot can open bump PRs. After merging a bump:
 
 ```bash
-./scripts/vendor_site_libs.sh   # npm ci → copy UMD builds → refresh SRI on learn/lab HTML
+./scripts/sync/vendor_site_libs.sh   # npm ci → copy UMD builds → refresh SRI on learn/lab HTML
 ```
 
-Or replace the `.min.js` files and license copies by hand, then set matching `integrity="sha384-…"` values (`openssl dgst -sha384 -binary FILE | openssl base64 -A`) on both HTML pages and re-run `./scripts/check_vendor_sri.sh`.
+Or replace the `.min.js` files and license copies by hand, then set matching `integrity="sha384-…"` values (`openssl dgst -sha384 -binary FILE | openssl base64 -A`) on both HTML pages and re-run `./scripts/check/check_vendor_sri.sh`.

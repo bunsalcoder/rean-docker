@@ -18,15 +18,15 @@ jobs:
           # misreports as HEAD for every path.
           fetch-depth: 0
       - name: Generate English site copies from sources
-        run: ./scripts/sync_en_content.sh
+        run: ./scripts/sync/sync_en_content.sh
       - name: Verify generated English copies match sources
-        run: ./scripts/check_content_sync.sh
+        run: ./scripts/check/check_content_sync.sh
       - name: Verify Khmer content matches English structure
-        run: ./scripts/check_km_content.sh
+        run: ./scripts/check/check_km_content.sh
       - name: Verify Khmer teaching parity
-        run: ./scripts/check_km_parity.sh
+        run: ./scripts/check/check_km_parity.sh
       - name: Verify Khmer handbook subsection headings are not Latin-only
-        run: python3 ./scripts/check_km_headings.py
+        run: python3 ./scripts/check/check_km_headings.py
       - name: Shellcheck lab and repo scripts
         run: |
           set -euo pipefail
@@ -35,33 +35,34 @@ jobs:
           curl -fsSL -o /tmp/shellcheck.tgz \
             "https://github.com/koalaman/shellcheck/releases/download/${SC_VER}/shellcheck-${SC_VER}.linux.x86_64.tar.xz"
           tar -xJf /tmp/shellcheck.tgz -C /tmp
-          "/tmp/shellcheck-${SC_VER}/shellcheck" scripts/*.sh labs/*/run.sh
+          mapfile -t script_files < <(find scripts -type f -name '*.sh' | sort)
+          "/tmp/shellcheck-${SC_VER}/shellcheck" "${script_files[@]}" labs/*/run.sh
       - name: Scan for unexpected secrets
-        run: ./scripts/check_secrets.sh
+        run: ./scripts/check/check_secrets.sh
       - name: Verify shared lab hardening invariants
-        run: ./scripts/check_lab_invariants.sh
+        run: ./scripts/check/check_lab_invariants.sh
       - name: Verify every lab has a teaching callout
-        run: ./scripts/check_lab_callouts.sh
+        run: ./scripts/check/check_lab_callouts.sh
       - name: Verify EN/KM UI i18n keys and references
-        run: python3 ./scripts/check_i18n_keys.py
+        run: python3 ./scripts/check/check_i18n_keys.py
       - name: Verify chapter titles match handbook headings
-        run: python3 ./scripts/check_chapter_titles.py
+        run: python3 ./scripts/check/check_chapter_titles.py
       - name: Verify routes.js matches routes.json
-        run: ./scripts/check_routes_sync.sh
+        run: ./scripts/check/check_routes_sync.sh
       - name: Verify local site links
-        run: python3 ./scripts/check_site_links.py
+        run: python3 ./scripts/check/check_site_links.py
       - name: Verify vendor script SRI hashes
-        run: ./scripts/check_vendor_sri.sh
+        run: ./scripts/check/check_vendor_sri.sh
       - name: Verify vendor versions match package.json
-        run: ./scripts/check_vendor_versions.sh
+        run: ./scripts/check/check_vendor_versions.sh
       - name: Regenerate static pages, sitemap, robots.txt, and search indexes
-        run: ./scripts/site_artifacts.sh generate
+        run: ./scripts/generate/site_artifacts.sh generate
       - name: Verify generated site artifacts are committed
-        run: ./scripts/site_artifacts.sh check
+        run: ./scripts/generate/site_artifacts.sh check
       - name: Smoke-test static site pages and indexes
-        run: python3 ./scripts/check_site_smoke.py
+        run: python3 ./scripts/check/check_site_smoke.py
       - name: Check frontend guide/checklist logic
-        run: node ./scripts/check_frontend_logic.mjs
+        run: node ./scripts/check/check_frontend_logic.mjs
 
   browser:
     runs-on: ubuntu-latest
@@ -69,7 +70,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Generate English site copies from sources
-        run: ./scripts/sync_en_content.sh
+        run: ./scripts/sync/sync_en_content.sh
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22

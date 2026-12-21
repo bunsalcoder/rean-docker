@@ -1,6 +1,6 @@
 # Contributing
 
-Handbook English is canonical in `docs/DOCKER_FROM_ZERO_TO_HERO.md`. Lab English is canonical in each `labs/*/README.md`. `web/content/en/` is generated from those sources and is not committed.
+Handbook English is canonical in `docs/DOCKER_FROM_ZERO_TO_HERO.md`. Lab English is canonical in each `labs/*/README.md`. `web/content/en/` is generated from those sources and is not committed. Tooling lives under `scripts/` by job; see [`scripts/README.md`](scripts/README.md).
 
 ## Branch workflow
 
@@ -65,7 +65,7 @@ make ci-local    # check-all + sitemap dirty-tree + check-browser
 
 Lab callouts (**required**, at least one per lab): use a labeled blockquote so the reader turns it into a styled widget — `> **Expected output:** …`, `> **Common error:** …`, `> **Hint:**` / `> **Tip:**`, `> **Pitfall:**` (Khmer: `លទ្ធផលដែលរំពឹងទុក`, `កំហុសទូទៅ`, `គន្លឹះ`, `អន្ទាក់`). `make check-lab-callouts` (part of `make check-all`) fails if a lab README or its Khmer copy has none.
 
-Optional: `make sync-km-i18n` (or `python3 scripts/sync_km_i18n.py`) refreshes Khmer chapter and appendix titles in `i18n-km.js` from the Khmer handbook.
+Optional: `make sync-km-i18n` (or `python3 scripts/sync/sync_km_i18n.py`) refreshes Khmer chapter and appendix titles in `i18n-km.js` from the Khmer handbook.
 
 `make check-i18n-keys` (part of `make check-all`) fails if `i18n-km.js` is missing an English UI key, has orphan KM keys, or JS/HTML references a key absent from the English map.
 
@@ -123,7 +123,7 @@ make sitemap       # static chapter/lab HTML + sitemap + search indexes
 make check-routes
 ```
 
-`make sitemap` runs `scripts/site_artifacts.sh generate` (English copies, npm ci in `web/`, static HTML, sitemap, robots.txt, search indexes) so crawlable pages under `web/learn/` and `web/lab/` stay in sync with Markdown. Commit those files with the sitemap/search indexes. CI and Pages both call the same script, then `make check-site-artifacts` (dirty-tree gate).
+`make sitemap` runs `scripts/generate/site_artifacts.sh generate` (English copies, npm ci in `web/`, static HTML, sitemap, robots.txt, search indexes) so crawlable pages under `web/learn/` and `web/lab/` stay in sync with Markdown. Commit those files with the sitemap/search indexes. CI and Pages both call the same script, then `make check-site-artifacts` (dirty-tree gate).
 
 `make check-secrets` runs gitleaks with `.gitleaks.toml`. Intentional teaching secrets (Labs 04 / 07 / 11 and `.env.example`) are allowlisted — real-looking credentials elsewhere still fail CI.
 
