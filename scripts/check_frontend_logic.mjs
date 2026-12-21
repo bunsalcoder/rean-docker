@@ -219,14 +219,13 @@ const bareList = Guide.chapterSummary(
   "1. Install Docker Engine on the machine you will use every day for these labs\n2. Open a terminal beside this repository and keep it there\n"
 );
 assert(bareList.includes("labs. Open"), "bare list items gain a separator period");
-const summarySources = [
-  readFileSync(GUIDE_JS, "utf8"),
-  readFileSync(join(ROOT, "scripts/generate_static_pages.mjs"), "utf8"),
-];
-assert(
-  summarySources.every((src) => src.includes("function endsSentence")),
-  "static page summaries share the sentence-end rule"
-);
+const genStatic = readFileSync(join(ROOT, "scripts/generate_static_pages.mjs"), "utf8");
+const genSearch = readFileSync(join(ROOT, "scripts/generate_search_index.py"), "utf8");
+const guideRuntime = readFileSync(join(ROOT, "scripts/guide_runtime.mjs"), "utf8");
+assert(guideRuntime.includes("loadReanGuide") && guideRuntime.includes("splitSections"), "generators load the shared ReanGuide splitter");
+assert(genStatic.includes("splitGuideForReader") && genStatic.includes("Guide.chapterSummary"), "static pages use ReanGuide split + summary");
+assert(!genStatic.includes("function chapterStarts") && !genStatic.includes("function chapterSummary"), "static pages no longer reimplement the handbook splitter");
+assert(genSearch.includes("split_guide.mjs"), "search index uses the shared handbook splitter");
 assert(typeof Guide.expandSearchTerms === "function", "expandSearchTerms exported");
 const composeTerms = Guide.expandSearchTerms("compose");
 assert(
@@ -373,7 +372,6 @@ assert(siteJs.includes('querySelector(".hero")'), "reveals arm immediately off t
 assert(searchJs.includes("aria-modal"), "search dialog declares aria-modal");
 assert(searchJs.includes("restoreOpenerFocus") || searchJs.includes("lastOpener"), "search restores focus to opener");
 assert(learnJs.includes("setBackgroundInert") || learnJs.includes("inert"), "sidebar drawer inerts background");
-const genStatic = readFileSync(join(ROOT, "scripts/generate_static_pages.mjs"), "utf8");
 assert(genStatic.includes("skipLabel") && genStatic.includes("a11y.skip"), "static pages bake skip-link locale");
 assert(genStatic.includes("enhanceCalloutsHtml"), "static pages enhance callouts");
 assert(genStatic.includes(".filter(Boolean)"), "static pager omits empty prev/next slots");

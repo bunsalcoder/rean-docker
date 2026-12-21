@@ -1,7 +1,7 @@
 # Common local tasks for rean-docker
 PORT ?= 5501
 
-.PHONY: help serve sync check check-km check-km-parity check-km-headings check-lab-invariants check-lab-callouts check-i18n-keys check-shell check-all check-links check-vendor-sri check-vendor-versions check-routes sync-routes check-site-smoke check-frontend-logic check-browser check-site-artifacts check-secrets static-pages sitemap sync-km-i18n sync-prod-dockerfiles bump-node-deps vendor-site smoke smoke-concept ci-local refresh-digests refresh-digests-check
+.PHONY: help serve sync check check-km check-km-parity check-km-headings check-lab-invariants check-lab-callouts check-i18n-keys check-chapter-titles check-shell check-all check-links check-vendor-sri check-vendor-versions check-routes sync-routes check-site-smoke check-frontend-logic check-browser check-site-artifacts check-secrets static-pages sitemap sync-km-i18n sync-prod-dockerfiles bump-node-deps vendor-site smoke smoke-concept ci-local refresh-digests refresh-digests-check
 
 help:
 	@echo "rean-docker make targets:"
@@ -15,6 +15,7 @@ help:
 	@echo "  make check-lab-invariants  # fail if shared Node digest/Express/Dockerfile twins drift"
 	@echo "  make check-lab-callouts    # fail if a lab README lacks Expected/Hint/Tip/Pitfall callout"
 	@echo "  make check-i18n-keys       # fail if EN/KM UI keys drift or JS references a missing key"
+	@echo "  make check-chapter-titles  # fail if chapter.* UI strings drift from handbook headings"
 	@echo "  make check-shell           # ShellCheck scripts/*.sh + labs/*/run.sh (skip if not installed)"
 	@echo "  make check-site-artifacts  # fail if sitemap/static HTML/search indexes drifted from git"
 	@echo "  make check-secrets         # fail on unexpected secrets (gitleaks; teaching labs allowlisted)"
@@ -25,10 +26,10 @@ help:
 	@echo "  make check-site-smoke  # HTTP smoke for pages, routes, indexes, 404"
 	@echo "  make check-frontend-logic  # Node tests for guide split + checklist keys"
 	@echo "  make check-browser         # Playwright: EN/KM reader flows (sidebar, search, locale, prefetch, copy)"
-	@echo "  make check-all     # content + callouts + i18n + routes + links + vendor + site smoke + frontend logic"
+	@echo "  make check-all     # content + titles + callouts + i18n + routes + links + vendor + smoke + shell + secrets"
 	@echo "  make static-pages  # regenerate crawlable chapter/lab HTML under web/learn|lab"
 	@echo "  make sitemap       # static pages + sitemap, robots.txt, and search indexes"
-	@echo "  make sync-km-i18n  # refresh Khmer chapter titles in i18n-km.js from km guide"
+	@echo "  make sync-km-i18n  # refresh Khmer chapter + appendix titles in i18n-km.js from km guide"
 	@echo "  make sync-prod-dockerfiles  # copy Lab 09 Dockerfile → Labs 12 and 13"
 	@echo "  make bump-node-deps PKG=express@^4.21.2  # bump a shared dep across Node labs + locks"
 	@echo "  make vendor-site   # re-vendor marked/DOMPurify + refresh SRI after package.json bumps"
@@ -36,7 +37,7 @@ help:
 	@echo "  make refresh-digests-check # fail if Lab 13 Compose digests drifted from Hub"
 	@echo "  make smoke         # compose smoke via labs 04, 05, 09, 12, 13 run.sh"
 	@echo "  make smoke-concept # run.sh helpers for labs 01–03, 06–08, 10, 11, 14"
-	@echo "  make ci-local      # check-all + shell + secrets + sitemap + browser (+ digests if Docker)"
+	@echo "  make ci-local      # check-all + sitemap dirty-tree + browser (+ digests if Docker)"
 	@echo ""
 	@echo "Override port:  make serve PORT=8080"
 
@@ -59,7 +60,7 @@ check:
 check-km:
 	./scripts/check_km_content.sh
 
-check-all: check check-km check-km-parity check-km-headings check-lab-invariants check-lab-callouts check-i18n-keys check-routes check-links check-vendor-sri check-vendor-versions check-site-smoke check-frontend-logic
+check-all: check check-km check-km-parity check-km-headings check-lab-invariants check-lab-callouts check-i18n-keys check-chapter-titles check-routes check-links check-vendor-sri check-vendor-versions check-site-smoke check-frontend-logic check-shell check-secrets
 
 check-km-parity:
 	./scripts/check_km_parity.sh
@@ -75,6 +76,9 @@ check-lab-callouts:
 
 check-i18n-keys:
 	python3 ./scripts/check_i18n_keys.py
+
+check-chapter-titles:
+	python3 ./scripts/check_chapter_titles.py
 
 check-shell:
 	./scripts/check_shell.sh
@@ -136,7 +140,7 @@ smoke:
 smoke-concept:
 	./scripts/smoke_concept_labs.sh
 
-ci-local: check-all check-shell check-secrets sitemap check-site-artifacts check-browser
+ci-local: check-all sitemap check-site-artifacts check-browser
 	@if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then \
 		$(MAKE) refresh-digests-check; \
 	else \

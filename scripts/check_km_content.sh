@@ -6,8 +6,8 @@
 # reader relies on to render chapters and labs:
 #   * every English content file has a Khmer counterpart (and vice versa),
 #   * the Khmer handbook keeps the same numbered chapters (## N. ...) as English,
-#   * the intro ("How to use") and Table-of-contents anchors exist so learn.js
-#     can split the guide into chapters.
+#   * the intro ("How to use"), Table-of-contents, and appendix anchors exist so
+#     learn.js can split the guide into chapters.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -100,6 +100,21 @@ if require_file "EN guide" "$EN_GUIDE" && require_file "KM guide" "$KM_GUIDE"; t
     echo "DRIFT: Khmer guide is missing the table-of-contents heading (Table of contents / តារាងខ្លឹមសារ)"
     fail=1
   fi
+
+  check_km_heading() {
+    local label="$1"
+    local pattern="$2"
+    if grep -qE "$pattern" "$KM_GUIDE"; then
+      echo "OK:    $label heading present"
+    else
+      echo "DRIFT: Khmer guide is missing the $label heading"
+      fail=1
+    fi
+  }
+
+  check_km_heading "weekly-plan" '^## (Suggested weekly plan|ផែនការប្រចាំសប្តាហ៍ \(ណែនាំ\))\s*$'
+  check_km_heading "glossary" '^## (Glossary|វចនានុក្រម)\s*$'
+  check_km_heading "next-steps" '^## (Next steps after this guide|ជំហានបន្ទាប់បន្ទាប់ពីមគ្គុទ្ទេសក៍នេះ)\s*$'
 fi
 
 echo
