@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#f2f6fa" />
     <link rel="manifest" href="./site.webmanifest" />
     <title>ពន្យល់ images ឱ្យជ្រៅ — rean-docker</title>
-    <meta name="description" content="history បង្ហាញ layers និងទំហំប្រហែល — មានប្រយោជន៍ខ្លាំងសម្រាប់មើលថាតើ image ធំហួសហេតុនៅណា។" />
+    <meta name="description" content="ជំពូក 5 បានរត់ containers។ ជំពូកនេះនិយាយពី image ដែល containers ទាំងនោះចាប់ផ្តើមពី៖ របៀបរាយវា, tag មានន័យអ្វីពិត និងហេតុអ្វីឈ្មោះពីរអាចចង្អុលទៅ bits ដូចគ្នា។" />
     <link rel="canonical" href="https://bunsalcoder.github.io/rean-docker/learn/6.km.html" />
     <link rel="alternate" hreflang="en" href="https://bunsalcoder.github.io/rean-docker/learn/6.html" />
     <link rel="alternate" hreflang="km" href="https://bunsalcoder.github.io/rean-docker/learn/6.km.html" />
@@ -17,12 +17,12 @@
     <meta property="og:site_name" content="rean-docker" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="ពន្យល់ images ឱ្យជ្រៅ — rean-docker" />
-    <meta property="og:description" content="history បង្ហាញ layers និងទំហំប្រហែល — មានប្រយោជន៍ខ្លាំងសម្រាប់មើលថាតើ image ធំហួសហេតុនៅណា។" />
+    <meta property="og:description" content="ជំពូក 5 បានរត់ containers។ ជំពូកនេះនិយាយពី image ដែល containers ទាំងនោះចាប់ផ្តើមពី៖ របៀបរាយវា, tag មានន័យអ្វីពិត និងហេតុអ្វីឈ្មោះពីរអាចចង្អុលទៅ bits ដូចគ្នា។" />
     <meta property="og:url" content="https://bunsalcoder.github.io/rean-docker/learn/6.km.html" />
     <meta property="og:image" content="https://bunsalcoder.github.io/rean-docker/assets/img/hero-harbor.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="ពន្យល់ images ឱ្យជ្រៅ — rean-docker" />
-    <meta name="twitter:description" content="history បង្ហាញ layers និងទំហំប្រហែល — មានប្រយោជន៍ខ្លាំងសម្រាប់មើលថាតើ image ធំហួសហេតុនៅណា។" />
+    <meta name="twitter:description" content="ជំពូក 5 បានរត់ containers។ ជំពូកនេះនិយាយពី image ដែល containers ទាំងនោះចាប់ផ្តើមពី៖ របៀបរាយវា, tag មានន័យអ្វីពិត និងហេតុអ្វីឈ្មោះពីរអាចចង្អុលទៅ bits ដូចគ្នា។" />
     <meta name="twitter:image" content="https://bunsalcoder.github.io/rean-docker/assets/img/hero-harbor.jpg" />
     <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="./assets/img/favicon.ico" sizes="any" />
@@ -49,6 +49,16 @@
       </p>
       <p class="static-reader-hint">Checklist និងវឌ្ឍនភាពធ្វើសមកាលនៅអ្នកអានអន្តរកម្ម (និងនៅទំព័រនេះពេល JavaScript បើក).</p>
       <div class="md-body" data-checklist-scope="learn:6">
+<p>ជំពូក 5 បានរត់ containers។ ជំពូកនេះនិយាយពី <strong>image</strong> ដែល containers ទាំងនោះចាប់ផ្តើមពី៖ របៀបរាយវា, tag មានន័យអ្វីពិត និងហេតុអ្វីឈ្មោះពីរអាចចង្អុលទៅ bits ដូចគ្នា។</p>
+<p>គ្មាន lab ដាច់ដោយឡែកនៅទីនេះទេ។ អនុវត្តពាក្យបញ្ជា inspect ខាងក្រោម រួចជំពូក 7 / Lab 03 សរសេរ Dockerfile ដែល <em>បង្កើត</em> image។</p>
+<h3>Image ពិតជាអ្វី</h3>
+<p>Image គឺជង់ filesystem layers អានបានតែ បូក config តូច (ពាក្យបញ្ជាលំនាំដើម, env, ports ដែលបើក, user)។ ពេលអ្នក <code>docker run nginx:1.28-alpine</code> Docker៖</p>
+<ol>
+<li>រក image នោះក្នុងម៉ាស៊ីន ឬ pull ពី registry។</li>
+<li>បង្កើត writable container layer ពីលើ។</li>
+<li>ចាប់ផ្តើមពាក្យបញ្ជាលំនាំដើមរបស់ image (លើកលែងតែអ្នកជំនួសវា)។</li>
+</ol>
+<p>អ្នកអាច <code>docker pull</code> image ហើយមិនរត់វា។ អ្នកក៏អាចរត់ image ដែលអ្នក build ខ្លួនឯង (ជំពូក 7)។</p>
 <h3>មើលបញ្ជី និង inspect</h3>
 <pre><code class="language-bash">docker images
 # or
@@ -58,7 +68,8 @@ docker pull redis:7-alpine
 docker image inspect redis:7-alpine
 docker history redis:7-alpine
 </code></pre>
-<p><code>history</code> បង្ហាញ layers និងទំហំប្រហែល — មានប្រយោជន៍ខ្លាំងសម្រាប់មើលថាតើ image ធំហួសហេតុនៅណា។</p>
+<p><code>history</code> បង្ហាញ layers និងទំហំប្រហែល — មានប្រយោជន៍ខ្លាំងសម្រាប់មើលថាតើ image ធំហួសហេតុនៅណា។ បើ layer មួយធំរាប់រយមេកាបៃ រកមើលថាជំហាន Dockerfile នោះបានដំឡើងអ្វី។</p>
+<p><code>inspect</code> បង្ហាញ JSON៖ architecture, env, command និង image ID។ អ្នកមិនចាំបាច់ទន្ទេញ JSON ទេ។ អ្នកត្រូវការទម្លាប់ inspect មុនទាយ។</p>
 <h3>Tags (ស្លាក)</h3>
 <p><code>nginx:alpine</code> មានន័យថា៖</p>
 <ul>
@@ -66,16 +77,25 @@ docker history redis:7-alpine
 <li>Tag៖ <code>alpine</code> (ទម្រង់ផ្អែកលើ Alpine Linux)</li>
 </ul>
 <p>Tag ពិសេស៖ <code>latest</code> — <strong>កុំពឹងវាក្នុង production</strong>។ ចូលចិត្តកំណែច្បាស់៖ <code>nginx:1.28-alpine</code>។ Labs ក្នុង repo នេះ pin tag បែបនោះ សម្រាប់ពាក្យបញ្ជាដែលអ្នករត់។ <code>nginx:alpine</code> នៅតែជា tag ពិត; វាផ្លាស់ពេលអ្នកផ្សាយបោះពុម្ពឡើងវិញ។</p>
+<p>Tag ជាស្លាកដែលផ្លាស់បាន។ ថ្ងៃនេះ <code>redis:7-alpine</code> អាចចង្អុលទៅ digest មួយ; សប្តាហ៍ក្រោយ tag ដូចគ្នាអាចចង្អុលទៅ image ដែល build ឡើងវិញ។ ជំពូក 15 បង្ហាញ digest pin ពេលអ្នកត្រូវការ bits ពិត។</p>
 <h3>Image ផ្លូវការ និងផ្ទាល់ខ្លួន</h3>
 <ul>
 <li><strong>Official images</strong> លើ Docker Hub ត្រូវបានជ្រើសរើសហើយ (postgres, redis, python…)។</li>
 <li><strong>Images របស់អ្នក</strong> ត្រូវបាន build ពី Dockerfile រួច push ទៅ registry។</li>
 </ul>
+<p>Pull official images សម្រាប់ database និង proxy។ Build custom image សម្រាប់កូដ application របស់អ្នក។</p>
 <h3>Image ID និងឈ្មោះ</h3>
 <p>Image មាន content digest / ID។ ឈ្មោះគឺស្លាកសម្រាប់មនុស្ស ដែលចង្អុលទៅ ID។ ការដាក់ tag ថ្មីមិនចម្លង layers ទេ — វាបន្ថែមឈ្មោះមួយទៀត។</p>
 <pre><code class="language-bash">docker tag nginx:1.28-alpine my-nginx:dev
 docker images | grep nginx
 </code></pre>
+<p>បន្ទាប់ពីនោះ <code>nginx:1.28-alpine</code> និង <code>my-nginx:dev</code> ជាឈ្មោះពីរសម្រាប់ image ID <strong>ដូចគ្នា</strong>។ <code>docker rmi my-nginx:dev</code> លុបឈ្មោះនោះ។ ឈ្មោះម្ខាងទៀតនៅតែប្រើបាន រហូតអ្នកលុបឯកសារយោងចុងក្រោយ។</p>
+<h3>ពិនិត្យខ្លួនឯង</h3>
+<ol>
+<li><code>docker pull</code> និង <code>docker run</code> ខុសគ្នាយ៉ាងណា?</li>
+<li>ហេតុអ្វី <code>nginx:latest</code> ជា pin production ខ្សោយ?</li>
+<li>បន្ទាប់ពី <code>docker tag nginx:1.28-alpine my-nginx:dev</code> តើ Docker បានចម្លង layers ទេ?</li>
+</ol>
 <hr>
 
       </div>

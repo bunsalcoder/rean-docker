@@ -193,6 +193,12 @@ RUN npm ci --omit=dev
 COPY . .
 </code></pre>
 <p>Rule: <strong>put rarely changing, expensive steps early; put frequently changing source late.</strong></p>
+<h3>Check yourself</h3>
+<ol>
+<li>Why copy <code>package.json</code> before <code>COPY . .</code>?</li>
+<li>What does <code>.dockerignore</code> keep out of the build context?</li>
+<li>In one sentence, how do <code>CMD</code> and <code>ENTRYPOINT</code> differ?</li>
+</ol>
 <hr>
 
       </div>

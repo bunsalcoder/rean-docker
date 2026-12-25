@@ -12,7 +12,7 @@
 
 ## ជំហាន
 
-### 1. BuildKit cache mount + multi-arch inspect
+### 1. BuildKit cache mount និងការ inspect multi-arch
 
 មិនត្រូវ image app ថ្មី។ Build ទីពីរគួរប្រើ apk cache ឡើងវិញ។
 
@@ -40,7 +40,7 @@ Cache mounts បង្កើនល្បឿន package install ដោយមិ�
 
 > **លទ្ធផលដែលរំពឹងទុក:** Build ទីពីរចប់ដោយមិនទាញ apk packages សាឡើង ហើយ `imagetools inspect` រាយ platform ច្រើនជាងមួយ។
 
-### 2. Compose Watch
+### 2. Compose Watch (មើលឯកសារផ្លាស់)
 
 Validate ឯកសារបង្រៀន រួចសាក Watch បើចង់ loop ផ្ទាល់។
 

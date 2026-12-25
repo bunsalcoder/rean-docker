@@ -10,8 +10,9 @@
 
 1. អាន chapter នីមួយៗតាមលំដាប់ (ពួកវាតភ្ជាប់គ្នា)។
 2. វាយ commands ដោយខ្លួនឯង — កុំអានតែប៉ុណ្ណោះ។
-3. បន្ទាប់ពី chapter beginner/intermediate នីមួយ បញ្ចប់ lab ដែលផ្គូផ្គងក្រោម `labs/`។
-4. បើក terminal នៅ root គម្រោងនេះ (ទីកន្លែងដែលអ្នក clone ឬ download repo):
+3. បន្ទាប់ពីជំពូកនីមួយៗ ឆ្លើយ **ពិនិត្យខ្លួនឯង** មុនបើក lab ដែលផ្គូផ្គង។
+4. បន្ទាប់ពី chapter beginner/intermediate នីមួយ បញ្ចប់ lab ដែលផ្គូផ្គងក្រោម `labs/`។
+5. បើក terminal នៅ root គម្រោងនេះ (ទីកន្លែងដែលអ្នក clone ឬ download repo):
 
 ```bash
 cd path/to/rean-docker
@@ -112,6 +113,13 @@ cd path/to/rean-docker
 - «មានសុវត្ថិភាពតាំងពីដើម» ដោយខ្លួនឯង (អ្នកនៅតែត្រូវរឹត images និង configs)
 - ដូច Kubernetes (K8s *រៀបចំ* containers ពេលមានច្រើន; Docker *រត់* ពួកវា)
 
+### ពិនិត្យខ្លួនឯង
+
+1. ក្នុងជំពូកនេះ «ដំណើរការលើម៉ាស៊ីនខ្ញុំ» ជាធម្មតាមានន័យថាអ្វី?
+2. Container ខុសពី virtual machine យ៉ាងណា?
+3. តើ Docker ដូច Kubernetes ទេ?
+
+
 ---
 
 ## 2. មូលដ្ឋាន containerization
@@ -167,7 +175,7 @@ Containerization គឺ **គំនិត**។ Docker គឺ **ឧបករណ�
 
 អ្នកអាចធ្វើ containerize ដោយមិនប្រើ Docker (Podman, containerd, nerdctl ជាដើម)។ ជាធម្មតារៀន Docker មុន ព្រោះជំហានច្បាស់ និងប្រព័ន្ធជុំវិញធំ។
 
-```
+```text
   Concept: containerization
        │
        ▼
@@ -224,7 +232,7 @@ Namespaces ផ្តល់ឱ្យ process នូវទស្សនៈផ្ទ
 
 Images ជា **layers** ជង់គ្នា (អានបានតែ)។ ពេល container រត់ Docker បន្ថែម **writable layer** ស្តើងពីលើ៖
 
-```
+```text
 [ writable container layer ]  ← changes while running (unless volumes)
 [ image layer: your app ]
 [ image layer: npm deps ]
@@ -247,7 +255,7 @@ Containers **ចែក host kernel**។ នោះមានន័យថា៖
 
 ### គំរូលម្អិត៖ image ធៀប container (វដ្តជីវិត)
 
-```
+```text
 Build time                         Run time
 ─────────                          ────────
 Dockerfile  ──build──►  Image  ──run──►  Container (running)
@@ -271,7 +279,7 @@ Image មួយ → containers ច្រើន (ដូច class មួយ → ob
 
 អ្នកវាយ `docker …`។ ជារួម៖
 
-```
+```text
 docker CLI  →  dockerd (Docker daemon)  →  containerd  →  runc  →  Linux namespaces/cgroups
 ```
 
@@ -456,11 +464,18 @@ docker run --rm -p 6379:6379 redis:7-alpine
 
 **ចំណុចចងចាំ៖** Containerization = **ខ្ចប់ + បំបែក + កំណត់ + ផ្ញើ** លើ kernel រួម។ Docker គឺរបៀបដែលអ្នកនឹងអនុវត្តវា នៅសល់នៃ `rean-docker`។
 
+### ពិនិត្យខ្លួនឯង
+
+1. ក្នុងមួយឃ្លា តើ containerization ខ្ចប់ និងបំបែកអ្វី?
+2. ហេតុអ្វី containers ស្រាលជាង VMs?
+3. បន្ទាប់ពី Lab 01 តើអ្នកបានឃើញ isolation ប្រភេទណា (process, files, network, memory)?
+
+
 ---
 
 ## 3. គំរូគំនិតស្នូល
 
-ទន្ទេញពាក្យបួននេះ៖
+ទន្ទេញពាក្យបួននេះ រួចញែកពួកវាឱ្យដាច់ពីគ្នាពេលវាយពាក្យបញ្ជា។ កំហុសក្រោយៗភាគច្រើនកើតពីការលាយពាក្យទាំងនេះ៖ ចាត់ container ដូច image ឬចាត់ `localhost` ដូច process ទាំងអស់ចែក network តែមួយ។
 
 ### Image (គំរូ)
 
@@ -468,21 +483,27 @@ docker run --rm -p 6379:6379 redis:7-alpine
 
 ឧទាហរណ៍៖ `nginx:1.28-alpine`, `postgres:16`, `node:22-alpine`។
 
+Image មិន «រត់» ទេ។ វានៅលើថាស រហូត `docker run` ឬ Compose `up` បង្កើត container ពីវា។ ការលុប container **មិន** លុប image ទេ។
+
 ### Container (ធាតុដែលរត់)
 
 **ធាតុដែលកំពុងរត់ (ឬបានឈប់)** នៃ image មួយ — ដូច object ដែលបង្កើតពី class។
 
-អ្នកអាចចាប់ផ្តើម containers ច្រើនពី image តែមួយ។
+អ្នកអាចចាប់ផ្តើម containers ច្រើនពី image តែមួយ។ Container នីមួយៗទទួល **writable layer** ស្តើង។ ឯកសារដែលអ្នកបង្កើតក្នុង layer នោះបាត់ពេល `docker rm` container លើកលែងតែអ្នក mount volume (ជំពូក 8)។
+
+Container ដែលឈប់នៅតែមាន (`docker ps -a`) រហូតអ្នកលុបវា។ Stop មិនដូច delete ទេ។
 
 ### Dockerfile (រូបមន្ត)
 
 **រូបមន្ត** (ឯកសារអក្សរ) ប្រាប់ Docker ពីរបៀប build image មួយជួរម្តងៗ។
 
+អ្នកមិនត្រូវការ Dockerfile ដើម្បី *រត់* image របស់អ្នកផ្សេង (`nginx`, `redis`, `postgres`) ទេ។ អ្នកសរសេរ Dockerfile ពេលចង់ឱ្យ *app របស់អ្នក* ត្រូវបានខ្ចប់ដូចគ្នាលើ laptop, ក្នុង CI និងលើ server។
+
 ### Registry (ឃ្លាំង)
 
 **កន្លែងផ្ទុក images**។ លំនាំដើមសាធារណៈ៖ [Docker Hub](https://hub.docker.com)។ ជម្រើសឯកជន៖ GHCR, ECR, GCR, Harbor ជាដើម។
 
-```
+```text
 Dockerfile  →  docker build  →  Image  →  docker run  →  Container
                                     ↓
                               docker push/pull
@@ -490,9 +511,30 @@ Dockerfile  →  docker build  →  Image  →  docker run  →  Container
                                 Registry
 ```
 
+`docker pull` ចម្លង image ពី registry មកម៉ាស៊ីនអ្នក។ `docker push` ផ្ទុក image ដែលអ្នកបាន build។ Registry ផ្ទុក images មិនមែន process ដែលកំពុងរត់ទេ។
+
 ### Layers (ស្រទាប់)
 
 Images ជាជង់ **layers**។ ពាក្យបញ្ជា Dockerfile នីមួយៗជារឿយៗបង្កើត layer មួយ។ Layers ដែលមិនប្តូរ ត្រូវបាន **cache** ដូច្នេះការសង់ឡើងវិញលឿន បើអ្នករៀបពាក្យបញ្ជាត្រូវ។
+
+ដាក់ជំហានថ្លៃ ដែលកម្រផ្លាស់ នៅដើម (`COPY package.json` រួច `npm ci`) ហើយ source ដែលផ្លាស់ញឹក នៅចុង (`COPY . .`)។ ជំពូក 7 បង្ហាញលំដាប់ដែលងាយ cache។
+
+### ពាក្យបួនភ្ជាប់គ្នាយ៉ាងដូចម្តេច
+
+| អ្នកចង់… | អ្នកប្រើ |
+|-----------|---------|
+| ខ្ចប់ app របស់អ្នក | Dockerfile + `docker build` |
+| ចាប់ផ្តើម process ពី image | `docker run` ឬ Compose |
+| ចែករំលែក image នោះ | Registry `push` / `pull` |
+| រក្សាឯកសារបន្ទាប់ពី `docker rm` | Volume (ជំពូក 8) មិនមែន writable layer របស់ container |
+
+### ពិនិត្យខ្លួនឯង
+
+1. បន្ទាប់ពី `docker rm` តើ image បាត់ដែរឬទេ?
+2. ហេតុអ្វី containers ពីរអាចចាប់ផ្តើមពី image `nginx:1.28-alpine` តែមួយ?
+3. Registry ផ្ទុកអ្វី៖ process ដែលកំពុងរត់ ឬ images?
+
+ជំពូក 4 ដំឡើង Docker។ Labs ចាប់ផ្តើមបន្ទាប់ពី engine ដំណើរការ៖ Lab 01 ជាមួយជំពូក 2 រួច Lab 02 ជាមួយជំពូក 5។
 
 ---
 
@@ -700,6 +742,13 @@ sudo systemctl status docker
 
 លើ Windows និង macOS ជាមួយ Docker Desktop, daemon រត់ក្នុង Linux VM របស់ Desktop — ទុក app Desktop ឱ្យរត់ ពេលអ្នកធ្វើការ។
 
+### ពិនិត្យខ្លួនឯង
+
+1. ពាក្យបញ្ជាណាបញ្ជាក់ថា Compose plugin មាន?
+2. លើ Windows ហេតុអ្វីមគ្គុទ្ទេសក៍នេះចូលចិត្ត WSL 2?
+3. បើដំឡើងបាន តើ `docker run --rm hello-world` គួរបង្ហាញអ្វី?
+
+
 ---
 ## 5. Container ដំបូងរបស់អ្នក
 
@@ -782,9 +831,30 @@ docker system prune -a
 3. `docker exec` ចូលទៅ រួចមើលបញ្ជី `/usr/share/nginx/html`។
 4. ឈប់ ហើយលុប container។
 
+### ពិនិត្យខ្លួនឯង
+
+1. `-p 8080:80` map អ្វី?
+2. បន្ទាប់ពី `exit` ពី container បែប interactive តើ container នោះត្រូវបានលុបទេ?
+3. `docker stop` និង `docker rm` ខុសគ្នាយ៉ាងណា?
+
+
 ---
 
 ## 6. ពន្យល់ images ឱ្យជ្រៅ
+
+ជំពូក 5 បានរត់ containers។ ជំពូកនេះនិយាយពី **image** ដែល containers ទាំងនោះចាប់ផ្តើមពី៖ របៀបរាយវា, tag មានន័យអ្វីពិត និងហេតុអ្វីឈ្មោះពីរអាចចង្អុលទៅ bits ដូចគ្នា។
+
+គ្មាន lab ដាច់ដោយឡែកនៅទីនេះទេ។ អនុវត្តពាក្យបញ្ជា inspect ខាងក្រោម រួចជំពូក 7 / Lab 03 សរសេរ Dockerfile ដែល *បង្កើត* image។
+
+### Image ពិតជាអ្វី
+
+Image គឺជង់ filesystem layers អានបានតែ បូក config តូច (ពាក្យបញ្ជាលំនាំដើម, env, ports ដែលបើក, user)។ ពេលអ្នក `docker run nginx:1.28-alpine` Docker៖
+
+1. រក image នោះក្នុងម៉ាស៊ីន ឬ pull ពី registry។
+2. បង្កើត writable container layer ពីលើ។
+3. ចាប់ផ្តើមពាក្យបញ្ជាលំនាំដើមរបស់ image (លើកលែងតែអ្នកជំនួសវា)។
+
+អ្នកអាច `docker pull` image ហើយមិនរត់វា។ អ្នកក៏អាចរត់ image ដែលអ្នក build ខ្លួនឯង (ជំពូក 7)។
 
 ### មើលបញ្ជី និង inspect
 
@@ -798,7 +868,9 @@ docker image inspect redis:7-alpine
 docker history redis:7-alpine
 ```
 
-`history` បង្ហាញ layers និងទំហំប្រហែល — មានប្រយោជន៍ខ្លាំងសម្រាប់មើលថាតើ image ធំហួសហេតុនៅណា។
+`history` បង្ហាញ layers និងទំហំប្រហែល — មានប្រយោជន៍ខ្លាំងសម្រាប់មើលថាតើ image ធំហួសហេតុនៅណា។ បើ layer មួយធំរាប់រយមេកាបៃ រកមើលថាជំហាន Dockerfile នោះបានដំឡើងអ្វី។
+
+`inspect` បង្ហាញ JSON៖ architecture, env, command និង image ID។ អ្នកមិនចាំបាច់ទន្ទេញ JSON ទេ។ អ្នកត្រូវការទម្លាប់ inspect មុនទាយ។
 
 ### Tags (ស្លាក)
 
@@ -809,10 +881,14 @@ docker history redis:7-alpine
 
 Tag ពិសេស៖ `latest` — **កុំពឹងវាក្នុង production**។ ចូលចិត្តកំណែច្បាស់៖ `nginx:1.28-alpine`។ Labs ក្នុង repo នេះ pin tag បែបនោះ សម្រាប់ពាក្យបញ្ជាដែលអ្នករត់។ `nginx:alpine` នៅតែជា tag ពិត; វាផ្លាស់ពេលអ្នកផ្សាយបោះពុម្ពឡើងវិញ។
 
+Tag ជាស្លាកដែលផ្លាស់បាន។ ថ្ងៃនេះ `redis:7-alpine` អាចចង្អុលទៅ digest មួយ; សប្តាហ៍ក្រោយ tag ដូចគ្នាអាចចង្អុលទៅ image ដែល build ឡើងវិញ។ ជំពូក 15 បង្ហាញ digest pin ពេលអ្នកត្រូវការ bits ពិត។
+
 ### Image ផ្លូវការ និងផ្ទាល់ខ្លួន
 
 - **Official images** លើ Docker Hub ត្រូវបានជ្រើសរើសហើយ (postgres, redis, python…)។
 - **Images របស់អ្នក** ត្រូវបាន build ពី Dockerfile រួច push ទៅ registry។
+
+Pull official images សម្រាប់ database និង proxy។ Build custom image សម្រាប់កូដ application របស់អ្នក។
 
 ### Image ID និងឈ្មោះ
 
@@ -822,6 +898,14 @@ Image មាន content digest / ID។ ឈ្មោះគឺស្លាកស�
 docker tag nginx:1.28-alpine my-nginx:dev
 docker images | grep nginx
 ```
+
+បន្ទាប់ពីនោះ `nginx:1.28-alpine` និង `my-nginx:dev` ជាឈ្មោះពីរសម្រាប់ image ID **ដូចគ្នា**។ `docker rmi my-nginx:dev` លុបឈ្មោះនោះ។ ឈ្មោះម្ខាងទៀតនៅតែប្រើបាន រហូតអ្នកលុបឯកសារយោងចុងក្រោយ។
+
+### ពិនិត្យខ្លួនឯង
+
+1. `docker pull` និង `docker run` ខុសគ្នាយ៉ាងណា?
+2. ហេតុអ្វី `nginx:latest` ជា pin production ខ្សោយ?
+3. បន្ទាប់ពី `docker tag nginx:1.28-alpine my-nginx:dev` តើ Docker បានចម្លង layers ទេ?
 
 ---
 
@@ -943,6 +1027,13 @@ COPY . .
 
 ច្បាប់៖ **ដាក់ជំហានដែលផ្លាស់កម្រ ហើយថ្លៃ នៅដើម; ដាក់ source ដែលផ្លាស់ញឹកញាប់នៅចុង។**
 
+### ពិនិត្យខ្លួនឯង
+
+1. ហេតុអ្វីចម្លង `package.json` មុន `COPY . .`?
+2. `.dockerignore` ទុកអ្វីចេញពី build context?
+3. ក្នុងមួយឃ្លា `CMD` និង `ENTRYPOINT` ខុសគ្នាយ៉ាងណា?
+
+
 ---
 
 ## 8. Volumes — រក្សាទិន្នន័យឱ្យនៅរស់
@@ -997,13 +1088,24 @@ docker run --rm -v "$PWD":/app -w /app node:22-alpine node -e "console.log('hi f
 
 Bind mounts ទទួលបញ្ហា UID/GID របស់ host។ ចូលចិត្តផ្គូ user ក្នុង Dockerfile (`USER`) ឬកែម្ចាស់ឯកសារដោយប្រុងប្រយ័ត្ន។
 
+Writable layer របស់ container ល្អសម្រាប់ឯកសារបណ្តោះអាសន្ន។ វាមិនមែនកន្លែងត្រឹមត្រូវសម្រាប់ឯកសារ database៖ `docker rm` លុប layer នោះ។ Named volumes នៅរស់បន្ទាប់ពី recreate (Lab 07)។
+
+### ពិនិត្យខ្លួនឯង
+
+1. ហេតុអ្វី writable layer របស់ container មិនមែនកន្លែងត្រឹមត្រូវសម្រាប់ទិន្នន័យ Postgres?
+2. សម្រាប់ឯកសារ database ក្នុង production តើអ្នកចង់បាន named volume ឬ bind mount?
+3. `docker volume rm` លុបអ្វី?
+
+
 ---
 
 ## 9. Networks — របៀបដែល containers និយាយគ្នា
 
 ### Lab៖ `labs/06-networks`
 
-តាមលំនាំដើម containers លើ bridge network ដែលអ្នកបង្កើតដូចគ្នា អាចទៅដល់គ្នា **តាមឈ្មោះ container** (DNS)។
+Container នីមួយៗមាន network namespace ផ្ទាល់ (ជំពូក 2)។ ហេតុនេះ `localhost` ក្នុង container គឺ **container នោះ** មិនមែន laptop របស់អ្នក និងមិនមែន sibling container។
+
+លើ default `bridge` network containers ជារឿយៗទៅដល់គ្នាតាម IP ប៉ុន្តែ **មិន** តាមឈ្មោះ container។ បង្កើត **user-defined** bridge ពេលចង់បាន DNS របស់ Docker។ Containers លើ user-defined bridge ដូចគ្នា ទើបទៅដល់គ្នា **តាមឈ្មោះ container**។
 
 ```bash
 docker network create rean-net
@@ -1015,10 +1117,14 @@ docker run --rm --network rean-net redis:7-alpine \
 # → PONG
 ```
 
+Ping ដូចគ្នា **ដោយគ្មាន** `--network rean-net` បរាជ័យ៖ client នៅ default bridge ដូច្នេះឈ្មោះ `rean-redis` មិន resolve។ Lab 06 ឱ្យអ្នករត់ភាគីទាំងពីរនៃការប្រៀបធៀបនោះ។
+
 Hostnames៖
 
 - ពី container ផ្សេងលើ `rean-net`៖ `rean-redis`
 - ពីម៉ាស៊ីន host៖ ជាធម្មតាតាម ports ដែលផ្សាយ (`localhost:6379`) មិនមែនឈ្មោះខាងក្នុង
+
+Compose (ជំពូក 11) បង្កើត user-defined network សម្រាប់ project ដោយស្វ័យប្រវត្តិ។ ឈ្មោះ service (`db`, `redis`, `api`) ក្លាយជា DNS names លើ network នោះ។ ហេតុនេះ Lab 05 ប្រើ `db` ជា host របស់ Postgres មិនមែន `localhost`។
 
 ### ប្រភេទ network (សាមញ្ញ)
 
@@ -1029,11 +1135,21 @@ Hostnames៖
 | `none` | គ្មាន networking |
 | `overlay` | ច្រើន host (Swarm) |
 
+នៅលើ user-defined `bridge` សម្រាប់វគ្គនេះ។ `host` រំលង isolation។ `overlay` ជារបស់ cluster ច្រើន node។
+
 ### ការផ្សាយ port ម្តងទៀត
 
 `-p HOST:CONTAINER` ប៉ះតែការចូល **ពី host / ខាងក្រៅ**។ Containers លើ Docker network ដូចគ្នា និយាយគ្នាតាម port *ក្នុង container* ដោយមិនចាំបាច់ `-p`។
 
 ឧទាហរណ៍៖ app ភ្ជាប់ `postgres:5432` ខាងក្នុង; ផ្សាយ `5432` តែពេលចង់ឱ្យឧបករណ៍លើ host (psql GUI) ភ្ជាប់។
+
+ការផ្សាយ `5432:5432` **មិន** ប្តូររបៀបដែល API រក Postgres ទេ។ API នៅតែប្រើ `db:5432` លើ Compose network។
+
+### ពិនិត្យខ្លួនឯង
+
+1. ក្នុង container តើ `localhost` សំដៅទៅអ្វី?
+2. ហេតុអ្វី sibling container បរាជ័យក្នុងការទៅដល់ Redis តាមឈ្មោះលើ default bridge?
+3. ពេលណាអ្នកត្រូវការ `-p` ហើយពេលណាឈ្មោះ service របស់ Compose គ្រប់គ្រាន់?
 
 ---
 
@@ -1043,6 +1159,8 @@ Hostnames៖
 
 ធ្វើបន្ទាប់ពី Lab 03 (អ្នកសរសេរ Dockerfile រួច) និងមុន Lab 05។ អ្នកនឹងផ្ញើ config នៅ **ពេលរត់** រួចមើល password ដែលដុតក្នុង image លេចក្នុង `docker history`។
 
+Image ដូចគ្នាគួររត់ក្នុង development, CI និង production។ អ្វីដែលផ្លាស់គឺ **config**៖ ports, កម្រិត log, database host, passwords។ ដុត app។ បញ្ចូល config ពេល container ចាប់ផ្តើម។
+
 ### បញ្ជូន env vars
 
 ```bash
@@ -1051,17 +1169,35 @@ docker run --rm -e GREETING=Hello alpine printenv GREETING
 docker run --rm --env-file .env alpine printenv
 ```
 
+`-e` កំណត់អថេរមួយ។ `--env-file` ផ្ទុកច្រើនពីឯកសារលើ host។ ពាក្យបញ្ជាទាំងពីរមិនចម្លងឯកសារនោះចូល image ទេ។
+
+Compose ប្រើគំនិតដូចគ្នាជាមួយ `environment:` និង `env_file:` (Labs 04 និង 05)។ Lab 05 បង្កើត `DATABASE_URL` ពីតម្លៃទាំងនោះ។
+
 ### ក្នុង Dockerfile
 
 ```dockerfile
 ENV NODE_ENV=production
 ```
 
+`ENV` ក្នុង Dockerfile ក្លាយជាផ្នែកនៃ image។ នេះល្អសម្រាប់ default មិនមែន secret (`NODE_ENV`, `PORT`)។ វា **មិន** ល្អសម្រាប់ passwords៖ អ្នកណាមាន image អាចអានពួកវាក្នុង `docker history` ឬ `inspect`។ Lab 04 build image ដែលលេច ដើម្បីឱ្យអ្នកឃើញការលេចនោះ។
+
+ការលុបជួរ `ENV PASSWORD=...` ក្រោយមក **មិន** លុប layers ចាស់ទេ។ អ្នកត្រូវ build image ថ្មីដែលមិនដែលមាន secret។
+
+### Config ធៀប secrets
+
+| ប្រភេទ | ឧទាហរណ៍ | កន្លែងដែលគួរនៅ |
+|--------|---------|----------------|
+| Config | `NODE_ENV`, `PORT`, feature flags | Image `ENV`, Compose `environment`, ឬ `-e` ពេលរត់ |
+| Secret | DB password, API token | `.env` លើ host, Compose env ពេលរត់, vault — កុំដាក់ក្នុង layer |
+
+`ENV NODE_ENV=production` ជា config។ `ENV DB_PASSWORD=super-secret` ជាការលេច។
+
 ### ច្បាប់ងាយៗ
 
 1. **Config** (មិនមែន secret)៖ env vars, Compose `environment`, ឯកសារ config។
 2. **Secrets** (passwords, API keys)៖ កុំដុតចូល layers របស់ image; ប្រើ env ពេលរត់, Docker secrets, ឬ vault — ហើយទុក `.env` ចេញពី git។
 3. ចូលចិត្តរបៀប **12-factor**៖ image ដូចគ្នា, env ខុសគ្នាតាមបរិស្ថាន (dev/stage/prod)។
+4. កុំ commit `.env`។ Commit `.env.example` ជាមួយតម្លៃសាកល្បង ដើម្បីឱ្យមិត្តរួមការដឹងថាមាន key ណាខ្លះ។
 
 ### ឧទាហរណ៍ `.env` (កុំ commit secrets)
 
@@ -1072,6 +1208,14 @@ POSTGRES_DB=rean
 ```
 
 បន្ថែម `.env` ទៅ `.gitignore`។
+
+Lab 11 ក្រោយមកបង្ហាញ BuildKit `--secret` សម្រាប់ព័ត៌មានសម្ងាត់ពេល build ដែលមិនត្រូវចូល `docker history`។ Passwords ពេលរត់នៅតែគួរនៅក្នុង env ឬ secret store មិនមែនក្នុង image។
+
+### ពិនិត្យខ្លួនឯង
+
+1. ហេតុអ្វី `ENV NODE_ENV=production` ទទួលយកបាន ខណៈ `ENV DB_PASSWORD=...` មិនបាន?
+2. តើ `--env-file .env` ចម្លង `.env` ចូល image ទេ?
+3. បើ secret ត្រូវបានដុតក្នុង layer ចាស់ តើការលុបជួរ Dockerfile លុបវាចេញពី image នោះទេ?
 
 ---
 
@@ -1179,6 +1323,13 @@ services:
 docker compose --profile tools up -d
 ```
 
+### ពិនិត្យខ្លួនឯង
+
+1. ហេតុអ្វីប្រើ Compose ជំនួសបញ្ជី `docker run` វែង?
+2. ក្នុង Lab 05 តើ API ប្រើ hostname ណាដើម្បីទៅដល់ Postgres?
+3. តើ `depends_on` រង់ចាំរហូត database រួចទទួល connection ទេ?
+
+
 ---
 
 ## 12. Multi-stage builds និងទំហំ image
@@ -1240,6 +1391,13 @@ docker images rean-hello
 docker history rean-hello:1.0
 dive rean-hello:1.0   # if you install dive — visual layer explorer
 ```
+
+### ពិនិត្យខ្លួនឯង
+
+1. ហេតុអ្វី multi-stage image ជាធម្មតាតូចជាង fat image?
+2. Runtime stage គួរចម្លងអ្វីពី build stage?
+3. រាយ tradeoff មួយរវាង Alpine និង distroless។
+
 
 ---
 
@@ -1323,6 +1481,13 @@ logging:
 | `on-failure` | restart ពេលចេញដោយលេខមិនមែនសូន្យ |
 | `unless-stopped` | ជានិច្ច លើកលែងពេលអ្នកឈប់ដោយដៃ |
 
+### ពិនិត្យខ្លួនឯង
+
+1. ហេតុអ្វីផ្សាយ `127.0.0.1:3000` ជំនួស `0.0.0.0:3000` ពេល proxy នឹងនៅខាងមុខ?
+2. Healthcheck ប្តូរអ្វីក្នុង `docker compose ps`?
+3. ហេតុអ្វីកំណត់ json-file logs ដោយ `max-size`?
+
+
 ---
 
 ## 14. Debug និងដោះស្រាយបញ្ហា
@@ -1385,6 +1550,13 @@ depends_on:
     condition: service_healthy
 ```
 
+### ពិនិត្យខ្លួនឯង
+
+1. ពាក្យបញ្ជាបីណាដែលអ្នករត់មុន ពេល container មិននៅ up?
+2. ហេតុអ្វី `localhost` ជា database host ខុសពីក្នុង API container?
+3. `depends_on: condition: service_healthy` រង់ចាំអ្វី?
+
+
 ---
 
 ## 15. សុវត្ថិភាពសំខាន់ៗ
@@ -1393,11 +1565,33 @@ depends_on:
 
 ប្រៀបធៀប `whoami` លើ image ដែលមិនមែន root ធៀប Alpine, build ជាមួយ BuildKit `--secret` (គ្មានអ្វីក្នុង `docker history`) ហើយស្កេនដោយ Trivy បើចង់។ Lab 04 បានបង្ហាញ anti-pattern `ENV` ដែលលេច secret រួចហើយ។
 
-1. **កុំរត់ជា root** ក្នុង containers production ពេលអាចជៀសបាន។
-2. **ស្កេន images** រក CVEs (`docker scout`, Trivy, Grype)។
-3. **Base images តូច** + multi-stage។
-4. **កុំ commit secrets**; កុំ `ENV PASSWORD=...` ជាមួយ secret ពិតក្នុង Dockerfile។
-5. **Pin digests** សម្រាប់គ្រប់គ្រង supply-chain ដែលសំខាន់៖
+Containers ចែក kernel របស់ host (ជំពូក 2)។ ការរឹតគឺរបៀបបង្រួមអ្វីដែល process ដែលត្រូវ compromise អាចធ្វើបាន។ Lab 11 ជាការអនុវត្តដៃ; ជំពូកនេះជា *ហេតុអ្វី* នៅពីក្រោយទម្លាប់នីមួយៗ។
+
+### 1. កុំរត់ជា root ពេលអាចជៀសបាន
+
+Root ក្នុង container នៅតែជា root សម្រាប់ process នោះ។ បើ app ត្រូវ compromise process root មានផ្លូវខ្លីជាងក្នុងការបំផ្លាញ filesystem របស់ container ហើយបើមាន privilege បន្ថែម អាចដល់ host។
+
+Lab 03 បញ្ចប់ដោយ `USER node` រួចហើយ។ Lab 11 ឱ្យអ្នកប្រៀបធៀប `whoami` លើ image នោះធៀប Alpine (ដែលនៅ root)។ ចូលចិត្ត `USER` មិនមែន root ក្នុង production images (Lab 09)។
+
+### 2. ស្កេន images មុន promote
+
+```bash
+docker run --rm aquasec/trivy:0.63.0 image alpine:3.22
+```
+
+អានរបាយការណ៍។ រកឃើញ LOW ជារឿងធម្មតា។ Unfixed CRITICAL ក្នុង images ដែលអ្នកដឹក គឺអ្វីដែល CI នៃ repo នេះធ្វើឱ្យបរាជ័យ (Labs 05, 08 slim, 09, 12 និង 13)។ Images បង្រៀនដំបូង (Lab 03, Lab 08 fat) ត្រូវបាន build ក្នុង CI ប៉ុន្តែមិននៅលើ CRITICAL gate — pipeline បៃតងមិនមានន័យថា Dockerfile ទាំងអស់ស្អាតសម្រាប់ production ទេ។
+
+### 3. ចាប់ផ្តើមពី base តូច រួច multi-stage
+
+Image ធំដឹក compilers និង package managers ដែល app ពេលរត់មិនត្រូវការ។ Package បន្ថែមនីមួយៗគឺផ្ទៃ CVE បន្ថែម។ ជំពូក 12 / Lab 08 ទុក compiler ក្នុង build stage ហើយចម្លងតែ runtime artifacts ទៅមុខ។
+
+### 4. ទុក secrets ចេញពី git និងចេញពី layers
+
+កុំ commit secrets ពិត។ កុំ `ENV PASSWORD=...` ជាមួយ secret ពិតក្នុង Dockerfile។ Lab 04 បានបង្ហាញការលេចនោះក្នុង `docker history`។ Lab 11 បង្ហាញ BuildKit `--secret` mount ដែលមានសម្រាប់ `RUN` មួយ ហើយមិននៅក្នុង layer។
+
+### 5. Pin digests ពេល bits ពិតសំខាន់
+
+Tag ផ្លាស់។ Digest (`image@sha256:…`) គឺមាតិកាដែលអ្នកបាន pull ពិត។
 
 ```bash
 docker image inspect alpine:3.22 --format '{{index .RepoDigests 0}}'
@@ -1408,9 +1602,31 @@ docker image inspect alpine:3.22 --format '{{index .RepoDigests 0}}'
 docker pull nginx@sha256:...
 ```
 
-6. **ដក capabilities** / ប្រើជម្រើសសុវត្ថិភាពពេលត្រូវ (`--cap-drop ALL`)។
-7. **ធ្វើបច្ចុប្បន្នភាព Engine** ឱ្យទាន់។
-8. **ចាត់ Docker socket ដូច root** — mount `/var/run/docker.sock` ចូល container ស្ទើរតែដូចឱ្យ container នោះ root លើ host។
+Labs ដំបូងប្រើ series tags ដើម្បីឱ្យឯកសារអានងាយ។ Labs ដែលគិតបែប production pin Node តាម digest។ Refresh pins ទាំងនោះពេលអ្នកផ្សាយចេញ security rebuild (Dependabot / `make refresh-digests` ក្នុង repo នេះ)។
+
+### 6. ដក capabilities និងរារាំងការឡើង privilege
+
+Linux **capabilities** ជាចំណែកនៃអំណាច root (`NET_BIND_SERVICE`, `SYS_ADMIN`, …)។ ដកអ្វីដែល app មិនត្រូវការ៖
+
+```bash
+docker run --rm --cap-drop ALL alpine:3.22 id
+```
+
+Lab 09 Compose ប្រើ `cap_drop: [ALL]` និង `no-new-privileges:true` ដើម្បីឱ្យ process មិនអាចយក privilege បន្ថែមក្រោយមក។
+
+### 7. ធ្វើបច្ចុប្បន្នភាព Engine ឱ្យទាន់
+
+Daemon និង `runc` ជាផ្នែកនៃព្រំដែនសុវត្ថិភាព។ Engine ចាស់អាចទុក kernel ឬ runtime bugs ដែលគេស្គាល់ ទោះ image របស់អ្នកស្អាត។
+
+### 8. ចាត់ Docker socket ដូច root
+
+ការ mount `/var/run/docker.sock` ចូល container ឱ្យ container នោះនិយាយជាមួយ Engine។ នេះស្ទើរតែដូចឱ្យវា root លើ host៖ វាអាចចាប់ផ្តើម privileged containers, mount host paths និងអាន containers ផ្សេង។ កុំ mount socket ចូល app container «ដើម្បីងាយ»។
+
+### ពិនិត្យខ្លួនឯង
+
+1. ហេតុអ្វី `USER node` ជាទម្លាប់សុវត្ថិភាព មិនមែនតែជម្រើសរចនាប័ទ្ម?
+2. Tag និង digest ខុសគ្នាយ៉ាងណា ពេលអ្នកផ្សាយ build `alpine:3.22` ឡើងវិញ?
+3. ហេតុអ្វីការ mount `docker.sock` ចូល app container មានគ្រោះថ្នាក់?
 
 ---
 
@@ -1554,6 +1770,13 @@ docker network create --subnet=172.28.0.0/16 rean-custom
 docker run -d --network rean-custom --network-alias cache redis:7-alpine
 ```
 
+### ពិនិត្យខ្លួនឯង
+
+1. BuildKit cache mount ទុកអ្វីចេញពី image layers?
+2. ពេលណា Compose Watch មានប្រយោជន៍ ហើយពេលណា production Compose គួរលុបវា?
+3. SBOM រាយអ្វី?
+
+
 ---
 
 ## 17. Deploy ជាមួយ Docker & CI/CD
@@ -1564,7 +1787,7 @@ docker run -d --network rean-custom --network-alias cache redis:7-alpine
 
 Deploy មិនមែនជាពាក្យបញ្ជាតែមួយទេ។ វាជា **pipeline** នៃការសម្រេចចិត្តជាជំហានៗ៖
 
-```
+```text
   Code → Build image → Test → Push to registry → Pull on server → Run (Compose) → Observe
 ```
 
@@ -1711,7 +1934,7 @@ docker pull ghcr.io/YOUR_USER/rean-deploy-api:sha-$GIT_SHA
 
 ផ្លូវខ្លីរបស់ TLS៖
 
-```
+```text
 Internet → :443 (Caddy/Nginx) → localhost:3000 (your container published port)
 ```
 
@@ -1910,6 +2133,13 @@ curl -fsS https://your.domain/health
 
 បន្ទាប់៖ **Lab 12** ឱ្យអ្នករត់ជំហាន CI លើម៉ាស៊ីនផ្ទាល់ រួច push បើចង់។ ក្រោយនោះ **Capstone (ជំពូក 18)** អាចបន្ថែម CI workflow ពិត។ អ្នកស្គាល់រូបរាងហើយ។
 
+### ពិនិត្យខ្លួនឯង
+
+1. ហេតុអ្វី build ម្តង រួច promote digest ដូចគ្នាឆ្លង staging និង production?
+2. ហេតុអ្វី `compose.prod.yaml` ប្រើ `image:` ជំនួស `build:`?
+3. ក្នុងប្លង់ Lab 12 TLS គួរចប់នៅណា?
+
+
 ---
 
 ## 18. គម្រោង capstone
@@ -1939,6 +2169,13 @@ curl -fsS https://your.domain/health
 - `compose.prod.yaml` ដាច់ដោយឡែក មាន restart policy និង resource limit (មើលជំពូក 17)
 - Nginx ឬ Caddy ជា reverse proxy នៅមុខ API
 - CI job ពី Lab 12 និងជំពូក 17៖ `docker compose config` បូក build, smoke និង push
+
+### ពិនិត្យខ្លួនឯង
+
+1. ហេតុអ្វី `/health` បៃតងលើ baseline មិនមែនចំណុចបញ្ចប់ Capstone?
+2. រាយការផ្លាស់ប្តូរ `CAPSTONE_OWN` ពីរដែលអ្នកអាចធ្វើ។
+3. ហេតុអ្វី validate `compose.prod.yaml` ដោយកំណត់ `IMAGE_REF`?
+
 
 ---
 
@@ -2038,6 +2275,9 @@ docker system prune
 | ពាក្យ | និយមន័យ |
 |------|------------|
 | Containerization | ការវេចខ្ចប់ app ជាមួយ dependency របស់វា ទៅជាឯកតាដាច់ដោយឡែកលើ kernel រួម |
+| Image | គំរូអានបានតែ (filesystem layers + config) សម្រាប់ចាប់ផ្តើម containers |
+| Container | ធាតុដែលកំពុងរត់ ឬបានឈប់ នៃ image មួយ ជាមួយ writable layer |
+| Dockerfile | រូបមន្តដែលប្រាប់ Docker ពីរបៀប build image |
 | OCI | Open Container Initiative គឺស្តង់ដារសម្រាប់ image និង runtime |
 | Daemon | Engine របស់ Docker ដែលរត់នៅផ្ទៃខាងក្រោយ (`dockerd`) |
 | Layer | ភាពខុសគ្នានៃ filesystem ដែលមិនប្តូរ ក្នុង image |
@@ -2045,6 +2285,15 @@ docker system prune
 | Digest | Hash នៃមាតិកា image ដែលមិនប្តូរ |
 | Context | ឯកសារដែលផ្ញើទៅ daemon ពេល `build` |
 | Registry | ឃ្លាំងពីចម្ងាយសម្រាប់ image |
+| Volume | ឃ្លាំងដែល Docker គ្រប់គ្រង ហើយនៅរស់បន្ទាប់ពី `docker rm` |
+| Bind mount | Path លើ host ដែល mount ចូល container (ល្អសម្រាប់កែផ្ទាល់; មានបញ្ហា UID) |
+| Compose | ឧបករណ៍ និងទម្រង់ YAML សម្រាប់ app ពហុ container លើ host តែមួយ |
+| Healthcheck | Probe ដែល Docker/Compose រត់ ដើម្បីសម្រេចថា container healthy |
+| Port publishing | `-p HOST:CONTAINER` ដើម្បីឱ្យ host (ឬខាងក្រៅ) ទៅដល់ port របស់ container |
+| USER | ពាក្យបញ្ជា Dockerfile ដែលកំណត់ user ពេលរត់ (ចូលចិត្តមិនមែន root) |
+| 12-factor | Image ដូចគ្នា, config ពេលរត់ខុសគ្នាតាមបរិស្ថាន |
+| BuildKit | Builder ទំនើបរបស់ Docker (cache mounts, build secrets, SBOM) |
+| SBOM | Software Bill of Materials — បញ្ជីអ្វីដែល image មាន |
 | Orchestrator | ប្រព័ន្ធដែលកំណត់ពេល container លើម៉ាស៊ីនច្រើន |
 | Namespace | យន្តការ isolation ក្នុង Linux (pid, net, mnt, …) |
 | cgroups | យន្តការកំណត់ធនធានក្នុង Linux (CPU, memory) |

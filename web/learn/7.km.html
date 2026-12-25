@@ -193,6 +193,12 @@ RUN npm ci --omit=dev
 COPY . .
 </code></pre>
 <p>ច្បាប់៖ <strong>ដាក់ជំហានដែលផ្លាស់កម្រ ហើយថ្លៃ នៅដើម; ដាក់ source ដែលផ្លាស់ញឹកញាប់នៅចុង។</strong></p>
+<h3>ពិនិត្យខ្លួនឯង</h3>
+<ol>
+<li>ហេតុអ្វីចម្លង <code>package.json</code> មុន <code>COPY . .</code>?</li>
+<li><code>.dockerignore</code> ទុកអ្វីចេញពី build context?</li>
+<li>ក្នុងមួយឃ្លា <code>CMD</code> និង <code>ENTRYPOINT</code> ខុសគ្នាយ៉ាងណា?</li>
+</ol>
 <hr>
 
       </div>

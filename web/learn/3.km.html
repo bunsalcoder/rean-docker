@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#f2f6fa" />
     <link rel="manifest" href="./site.webmanifest" />
     <title>គំរូគំនិតស្នូល — rean-docker</title>
-    <meta name="description" content="គំរូអានបានតែ — ដូច class ឬរូបថត filesystem បូក metadata (ពាក្យបញ្ជាលំនាំដើម, env, ports ដែលបើក)។" />
+    <meta name="description" content="ទន្ទេញពាក្យបួននេះ រួចញែកពួកវាឱ្យដាច់ពីគ្នាពេលវាយពាក្យបញ្ជា។ កំហុសក្រោយៗភាគច្រើនកើតពីការលាយពាក្យទាំងនេះ៖ ចាត់ container ដូច image ឬចាត់ localhost ដូច process…" />
     <link rel="canonical" href="https://bunsalcoder.github.io/rean-docker/learn/3.km.html" />
     <link rel="alternate" hreflang="en" href="https://bunsalcoder.github.io/rean-docker/learn/3.html" />
     <link rel="alternate" hreflang="km" href="https://bunsalcoder.github.io/rean-docker/learn/3.km.html" />
@@ -17,12 +17,12 @@
     <meta property="og:site_name" content="rean-docker" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="គំរូគំនិតស្នូល — rean-docker" />
-    <meta property="og:description" content="គំរូអានបានតែ — ដូច class ឬរូបថត filesystem បូក metadata (ពាក្យបញ្ជាលំនាំដើម, env, ports ដែលបើក)។" />
+    <meta property="og:description" content="ទន្ទេញពាក្យបួននេះ រួចញែកពួកវាឱ្យដាច់ពីគ្នាពេលវាយពាក្យបញ្ជា។ កំហុសក្រោយៗភាគច្រើនកើតពីការលាយពាក្យទាំងនេះ៖ ចាត់ container ដូច image ឬចាត់ localhost ដូច process…" />
     <meta property="og:url" content="https://bunsalcoder.github.io/rean-docker/learn/3.km.html" />
     <meta property="og:image" content="https://bunsalcoder.github.io/rean-docker/assets/img/hero-harbor.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="គំរូគំនិតស្នូល — rean-docker" />
-    <meta name="twitter:description" content="គំរូអានបានតែ — ដូច class ឬរូបថត filesystem បូក metadata (ពាក្យបញ្ជាលំនាំដើម, env, ports ដែលបើក)។" />
+    <meta name="twitter:description" content="ទន្ទេញពាក្យបួននេះ រួចញែកពួកវាឱ្យដាច់ពីគ្នាពេលវាយពាក្យបញ្ជា។ កំហុសក្រោយៗភាគច្រើនកើតពីការលាយពាក្យទាំងនេះ៖ ចាត់ container ដូច image ឬចាត់ localhost ដូច process…" />
     <meta name="twitter:image" content="https://bunsalcoder.github.io/rean-docker/assets/img/hero-harbor.jpg" />
     <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="./assets/img/favicon.ico" sizes="any" />
@@ -49,25 +49,62 @@
       </p>
       <p class="static-reader-hint">Checklist និងវឌ្ឍនភាពធ្វើសមកាលនៅអ្នកអានអន្តរកម្ម (និងនៅទំព័រនេះពេល JavaScript បើក).</p>
       <div class="md-body" data-checklist-scope="learn:3">
-<p>ទន្ទេញពាក្យបួននេះ៖</p>
+<p>ទន្ទេញពាក្យបួននេះ រួចញែកពួកវាឱ្យដាច់ពីគ្នាពេលវាយពាក្យបញ្ជា។ កំហុសក្រោយៗភាគច្រើនកើតពីការលាយពាក្យទាំងនេះ៖ ចាត់ container ដូច image ឬចាត់ <code>localhost</code> ដូច process ទាំងអស់ចែក network តែមួយ។</p>
 <h3>Image (គំរូ)</h3>
 <p><strong>គំរូអានបានតែ</strong> — ដូច class ឬរូបថត filesystem បូក metadata (ពាក្យបញ្ជាលំនាំដើម, env, ports ដែលបើក)។</p>
 <p>ឧទាហរណ៍៖ <code>nginx:1.28-alpine</code>, <code>postgres:16</code>, <code>node:22-alpine</code>។</p>
+<p>Image មិន «រត់» ទេ។ វានៅលើថាស រហូត <code>docker run</code> ឬ Compose <code>up</code> បង្កើត container ពីវា។ ការលុប container <strong>មិន</strong> លុប image ទេ។</p>
 <h3>Container (ធាតុដែលរត់)</h3>
 <p><strong>ធាតុដែលកំពុងរត់ (ឬបានឈប់)</strong> នៃ image មួយ — ដូច object ដែលបង្កើតពី class។</p>
-<p>អ្នកអាចចាប់ផ្តើម containers ច្រើនពី image តែមួយ។</p>
+<p>អ្នកអាចចាប់ផ្តើម containers ច្រើនពី image តែមួយ។ Container នីមួយៗទទួល <strong>writable layer</strong> ស្តើង។ ឯកសារដែលអ្នកបង្កើតក្នុង layer នោះបាត់ពេល <code>docker rm</code> container លើកលែងតែអ្នក mount volume (ជំពូក 8)។</p>
+<p>Container ដែលឈប់នៅតែមាន (<code>docker ps -a</code>) រហូតអ្នកលុបវា។ Stop មិនដូច delete ទេ។</p>
 <h3>Dockerfile (រូបមន្ត)</h3>
 <p><strong>រូបមន្ត</strong> (ឯកសារអក្សរ) ប្រាប់ Docker ពីរបៀប build image មួយជួរម្តងៗ។</p>
+<p>អ្នកមិនត្រូវការ Dockerfile ដើម្បី <em>រត់</em> image របស់អ្នកផ្សេង (<code>nginx</code>, <code>redis</code>, <code>postgres</code>) ទេ។ អ្នកសរសេរ Dockerfile ពេលចង់ឱ្យ <em>app របស់អ្នក</em> ត្រូវបានខ្ចប់ដូចគ្នាលើ laptop, ក្នុង CI និងលើ server។</p>
 <h3>Registry (ឃ្លាំង)</h3>
 <p><strong>កន្លែងផ្ទុក images</strong>។ លំនាំដើមសាធារណៈ៖ <a href="https://hub.docker.com">Docker Hub</a>។ ជម្រើសឯកជន៖ GHCR, ECR, GCR, Harbor ជាដើម។</p>
-<pre><code>Dockerfile  →  docker build  →  Image  →  docker run  →  Container
+<pre><code class="language-text">Dockerfile  →  docker build  →  Image  →  docker run  →  Container
                                     ↓
                               docker push/pull
                                     ↓
                                 Registry
 </code></pre>
+<p><code>docker pull</code> ចម្លង image ពី registry មកម៉ាស៊ីនអ្នក។ <code>docker push</code> ផ្ទុក image ដែលអ្នកបាន build។ Registry ផ្ទុក images មិនមែន process ដែលកំពុងរត់ទេ។</p>
 <h3>Layers (ស្រទាប់)</h3>
 <p>Images ជាជង់ <strong>layers</strong>។ ពាក្យបញ្ជា Dockerfile នីមួយៗជារឿយៗបង្កើត layer មួយ។ Layers ដែលមិនប្តូរ ត្រូវបាន <strong>cache</strong> ដូច្នេះការសង់ឡើងវិញលឿន បើអ្នករៀបពាក្យបញ្ជាត្រូវ។</p>
+<p>ដាក់ជំហានថ្លៃ ដែលកម្រផ្លាស់ នៅដើម (<code>COPY package.json</code> រួច <code>npm ci</code>) ហើយ source ដែលផ្លាស់ញឹក នៅចុង (<code>COPY . .</code>)។ ជំពូក 7 បង្ហាញលំដាប់ដែលងាយ cache។</p>
+<h3>ពាក្យបួនភ្ជាប់គ្នាយ៉ាងដូចម្តេច</h3>
+<table>
+<thead>
+<tr>
+<th>អ្នកចង់…</th>
+<th>អ្នកប្រើ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ខ្ចប់ app របស់អ្នក</td>
+<td>Dockerfile + <code>docker build</code></td>
+</tr>
+<tr>
+<td>ចាប់ផ្តើម process ពី image</td>
+<td><code>docker run</code> ឬ Compose</td>
+</tr>
+<tr>
+<td>ចែករំលែក image នោះ</td>
+<td>Registry <code>push</code> / <code>pull</code></td>
+</tr>
+<tr>
+<td>រក្សាឯកសារបន្ទាប់ពី <code>docker rm</code></td>
+<td>Volume (ជំពូក 8) មិនមែន writable layer របស់ container</td>
+</tr>
+</tbody></table>
+<h3>ពិនិត្យខ្លួនឯង</h3>
+<ol>
+<li>បន្ទាប់ពី <code>docker rm</code> តើ image បាត់ដែរឬទេ?</li>
+<li>ហេតុអ្វី containers ពីរអាចចាប់ផ្តើមពី image <code>nginx:1.28-alpine</code> តែមួយ?</li>
+<li>Registry ផ្ទុកអ្វី៖ process ដែលកំពុងរត់ ឬ images?</li>
+</ol>
+<p>ជំពូក 4 ដំឡើង Docker។ Labs ចាប់ផ្តើមបន្ទាប់ពី engine ដំណើរការ៖ Lab 01 ជាមួយជំពូក 2 រួច Lab 02 ជាមួយជំពូក 5។</p>
 <hr>
 
       </div>

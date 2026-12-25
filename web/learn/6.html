@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#f2f6fa" />
     <link rel="manifest" href="./site.webmanifest" />
     <title>Images deeply explained — rean-docker</title>
-    <meta name="description" content="history shows layers and approximate sizes — gold for understanding bloat." />
+    <meta name="description" content="Chapter 5 ran containers. This chapter is about the image those containers start from: how to list it, what a tag really means, and why two names can point at…" />
     <link rel="canonical" href="https://bunsalcoder.github.io/rean-docker/learn/6.html" />
     <link rel="alternate" hreflang="en" href="https://bunsalcoder.github.io/rean-docker/learn/6.html" />
     <link rel="alternate" hreflang="km" href="https://bunsalcoder.github.io/rean-docker/learn/6.km.html" />
@@ -17,12 +17,12 @@
     <meta property="og:site_name" content="rean-docker" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="Images deeply explained — rean-docker" />
-    <meta property="og:description" content="history shows layers and approximate sizes — gold for understanding bloat." />
+    <meta property="og:description" content="Chapter 5 ran containers. This chapter is about the image those containers start from: how to list it, what a tag really means, and why two names can point at…" />
     <meta property="og:url" content="https://bunsalcoder.github.io/rean-docker/learn/6.html" />
     <meta property="og:image" content="https://bunsalcoder.github.io/rean-docker/assets/img/hero-harbor.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Images deeply explained — rean-docker" />
-    <meta name="twitter:description" content="history shows layers and approximate sizes — gold for understanding bloat." />
+    <meta name="twitter:description" content="Chapter 5 ran containers. This chapter is about the image those containers start from: how to list it, what a tag really means, and why two names can point at…" />
     <meta name="twitter:image" content="https://bunsalcoder.github.io/rean-docker/assets/img/hero-harbor.jpg" />
     <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="./assets/img/favicon.ico" sizes="any" />
@@ -49,6 +49,16 @@
       </p>
       <p class="static-reader-hint">Checklists and progress sync in the interactive reader (and on this page when JavaScript is on).</p>
       <div class="md-body" data-checklist-scope="learn:6">
+<p>Chapter 5 ran containers. This chapter is about the <strong>image</strong> those containers start from: how to list it, what a tag really means, and why two names can point at the same bits.</p>
+<p>There is no separate lab here. Practice the inspect commands below, then Chapter 7 / Lab 03 write a Dockerfile that <em>creates</em> an image.</p>
+<h3>What an image actually is</h3>
+<p>An image is a read-only stack of filesystem layers plus a small config (default command, env, exposed ports, user). When you <code>docker run nginx:1.28-alpine</code>, Docker:</p>
+<ol>
+<li>Finds that image locally, or pulls it from a registry.</li>
+<li>Creates a writable container layer on top.</li>
+<li>Starts the image’s default command (unless you override it).</li>
+</ol>
+<p>You can <code>docker pull</code> an image and never run it. You can also run an image you built yourself (Chapter 7).</p>
 <h3>List and inspect</h3>
 <pre><code class="language-bash">docker images
 # or
@@ -58,7 +68,8 @@ docker pull redis:7-alpine
 docker image inspect redis:7-alpine
 docker history redis:7-alpine
 </code></pre>
-<p><code>history</code> shows layers and approximate sizes — gold for understanding bloat.</p>
+<p><code>history</code> shows layers and approximate sizes — gold for understanding bloat. If a layer is hundreds of megabytes, look at what that Dockerfile step installed.</p>
+<p><code>inspect</code> prints JSON: architecture, env, command, and the image ID. You do not need to memorize the JSON. You do need the habit of inspecting before you guess.</p>
 <h3>Tags</h3>
 <p><code>nginx:alpine</code> means:</p>
 <ul>
@@ -66,16 +77,25 @@ docker history redis:7-alpine
 <li>Tag: <code>alpine</code> (variant based on Alpine Linux)</li>
 </ul>
 <p>Special tag: <code>latest</code> — <strong>do not rely on it in production</strong>. Prefer explicit versions: <code>nginx:1.28-alpine</code>. Labs in this repo pin that kind of tag for commands you run. <code>nginx:alpine</code> is still a real tag; it just moves when the publisher republishes it.</p>
+<p>A tag is a movable label. Today <code>redis:7-alpine</code> may point at one digest; next week the same tag can point at a rebuilt image. Chapter 15 shows digest pins when you need the exact bits.</p>
 <h3>Official vs custom images</h3>
 <ul>
 <li><strong>Official images</strong> on Docker Hub are curated (postgres, redis, python…).</li>
 <li><strong>Your images</strong> are built from Dockerfiles and pushed to a registry.</li>
 </ul>
+<p>Pull official images for databases and proxies. Build a custom image for your application code.</p>
 <h3>Image IDs vs names</h3>
 <p>Images have a content digest / ID. Names are human labels pointing at IDs. Retagging does not copy layers; it adds another name.</p>
 <pre><code class="language-bash">docker tag nginx:1.28-alpine my-nginx:dev
 docker images | grep nginx
 </code></pre>
+<p>After that, <code>nginx:1.28-alpine</code> and <code>my-nginx:dev</code> are two names for the <strong>same</strong> image ID. <code>docker rmi my-nginx:dev</code> removes that name. The other name still works until you remove the last reference.</p>
+<h3>Check yourself</h3>
+<ol>
+<li>What is the difference between <code>docker pull</code> and <code>docker run</code>?</li>
+<li>Why is <code>nginx:latest</code> a weak production pin?</li>
+<li>After <code>docker tag nginx:1.28-alpine my-nginx:dev</code>, did Docker copy the layers?</li>
+</ol>
 <hr>
 
       </div>

@@ -127,7 +127,7 @@
 </tr>
 </tbody></table>
 <p>You can containerize without Docker (Podman, containerd, nerdctl, etc.). You usually learn Docker first because the workflow is clear and the ecosystem is huge.</p>
-<pre><code>  Concept: containerization
+<pre><code class="language-text">  Concept: containerization
        │
        ▼
   Standards: OCI image + runtime
@@ -202,7 +202,7 @@
 <p>Without cgroups, one runaway container could starve the host. With them, you can say “this API gets at most 512MB RAM.”</p>
 <h4>Union filesystem / layers — “how is the disk built?”</h4>
 <p>Images are stacked <strong>layers</strong> (read-only). When a container runs, Docker adds a thin <strong>writable layer</strong> on top:</p>
-<pre><code>[ writable container layer ]  ← changes while running (unless volumes)
+<pre><code class="language-text">[ writable container layer ]  ← changes while running (unless volumes)
 [ image layer: your app ]
 [ image layer: npm deps ]
 [ image layer: base OS userland ]
@@ -221,7 +221,7 @@
 <li>You cannot run a Windows container kernel on a Linux kernel (or vice versa) without virtualization underneath (Docker Desktop uses a small VM on Mac/Windows for this reason).</li>
 </ul>
 <h3>Detailed model: image vs container (lifecycle)</h3>
-<pre><code>Build time                         Run time
+<pre><code class="language-text">Build time                         Run time
 ─────────                          ────────
 Dockerfile  ──build──►  Image  ──run──►  Container (running)
                           │                 │
@@ -241,7 +241,7 @@ Dockerfile  ──build──►  Image  ──run──►  Container (running)
 <p>One image → many containers (like one class → many objects).</p>
 <h3>How Docker implements containerization (simplified stack)</h3>
 <p>You type <code>docker …</code>. Roughly:</p>
-<pre><code>docker CLI  →  dockerd (Docker daemon)  →  containerd  →  runc  →  Linux namespaces/cgroups
+<pre><code class="language-text">docker CLI  →  dockerd (Docker daemon)  →  containerd  →  runc  →  Linux namespaces/cgroups
 </code></pre>
 <table>
 <thead>
@@ -444,6 +444,12 @@ docker run --rm -p 6379:6379 redis:7-alpine
 </tr>
 </tbody></table>
 <p><strong>Takeaway:</strong> Containerization = <strong>package + isolate + limit + ship</strong> on a shared kernel. Docker is how you will practice that for the rest of <code>rean-docker</code>.</p>
+<h3>Check yourself</h3>
+<ol>
+<li>In one sentence, what does containerization package and isolate?</li>
+<li>Why are containers lighter than VMs?</li>
+<li>After Lab 01, which isolation types did you observe (process, files, network, memory)?</li>
+</ol>
 <hr>
 
       </div>

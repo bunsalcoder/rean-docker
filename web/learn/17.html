@@ -54,7 +54,7 @@
 </blockquote>
 <h3>Lab: <code>labs/12-ci-cd</code></h3>
 <p>Deployment is not one command. It is a <strong>pipeline</strong> of decisions:</p>
-<pre><code>  Code → Build image → Test → Push to registry → Pull on server → Run (Compose) → Observe
+<pre><code class="language-text">  Code → Build image → Test → Push to registry → Pull on server → Run (Compose) → Observe
 </code></pre>
 <p>If any step is manual and undocumented, deploys become fragile. CI/CD turns the repeatable parts into automation.</p>
 <h3>What “deploy with Docker” means</h3>
@@ -208,7 +208,7 @@ docker push &quot;$IMAGE:sha-$GIT_SHA&quot;
 <li>Optional but recommended: <strong>Caddy</strong> or <strong>Nginx</strong> as reverse proxy for TLS (<code>https://your.domain</code> → <code>127.0.0.1:3000</code>).</li>
 </ol>
 <p>Minimal mental model for TLS:</p>
-<pre><code>Internet → :443 (Caddy/Nginx) → localhost:3000 (your container published port)
+<pre><code class="language-text">Internet → :443 (Caddy/Nginx) → localhost:3000 (your container published port)
 </code></pre>
 <p>You can publish the app only on <code>127.0.0.1:3000</code> so it is not exposed raw to the internet:</p>
 <pre><code class="language-yaml">ports:
@@ -443,6 +443,12 @@ curl -fsS https://your.domain/health
 </tr>
 </tbody></table>
 <p>Next: <strong>Lab 12</strong> makes you run the CI steps locally, then optionally push. After that, the <strong>Capstone (Chapter 18)</strong> can include a real CI workflow as a stretch goal — you will already know the shape.</p>
+<h3>Check yourself</h3>
+<ol>
+<li>Why build once and promote the same digest through staging and production?</li>
+<li>Why does <code>compose.prod.yaml</code> use <code>image:</code> instead of <code>build:</code>?</li>
+<li>Where should TLS terminate in the Lab 12 layout?</li>
+</ol>
 <hr>
 
       </div>

@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#f2f6fa" />
     <link rel="manifest" href="./site.webmanifest" />
     <title>Networks — របៀបដែល containers និយាយគ្នា — rean-docker</title>
-    <meta name="description" content="តាមលំនាំដើម containers លើ bridge network ដែលអ្នកបង្កើតដូចគ្នា អាចទៅដល់គ្នា តាមឈ្មោះ container (DNS)។" />
+    <meta name="description" content="Container នីមួយៗមាន network namespace ផ្ទាល់ (ជំពូក 2)។ ហេតុនេះ localhost ក្នុង container គឺ container នោះ មិនមែន laptop របស់អ្នក និងមិនមែន sibling container។" />
     <link rel="canonical" href="https://bunsalcoder.github.io/rean-docker/learn/9.km.html" />
     <link rel="alternate" hreflang="en" href="https://bunsalcoder.github.io/rean-docker/learn/9.html" />
     <link rel="alternate" hreflang="km" href="https://bunsalcoder.github.io/rean-docker/learn/9.km.html" />
@@ -17,12 +17,12 @@
     <meta property="og:site_name" content="rean-docker" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="Networks — របៀបដែល containers និយាយគ្នា — rean-docker" />
-    <meta property="og:description" content="តាមលំនាំដើម containers លើ bridge network ដែលអ្នកបង្កើតដូចគ្នា អាចទៅដល់គ្នា តាមឈ្មោះ container (DNS)។" />
+    <meta property="og:description" content="Container នីមួយៗមាន network namespace ផ្ទាល់ (ជំពូក 2)។ ហេតុនេះ localhost ក្នុង container គឺ container នោះ មិនមែន laptop របស់អ្នក និងមិនមែន sibling container។" />
     <meta property="og:url" content="https://bunsalcoder.github.io/rean-docker/learn/9.km.html" />
     <meta property="og:image" content="https://bunsalcoder.github.io/rean-docker/assets/img/hero-harbor.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Networks — របៀបដែល containers និយាយគ្នា — rean-docker" />
-    <meta name="twitter:description" content="តាមលំនាំដើម containers លើ bridge network ដែលអ្នកបង្កើតដូចគ្នា អាចទៅដល់គ្នា តាមឈ្មោះ container (DNS)។" />
+    <meta name="twitter:description" content="Container នីមួយៗមាន network namespace ផ្ទាល់ (ជំពូក 2)។ ហេតុនេះ localhost ក្នុង container គឺ container នោះ មិនមែន laptop របស់អ្នក និងមិនមែន sibling container។" />
     <meta name="twitter:image" content="https://bunsalcoder.github.io/rean-docker/assets/img/hero-harbor.jpg" />
     <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="./assets/img/favicon.ico" sizes="any" />
@@ -50,7 +50,8 @@
       <p class="static-reader-hint">Checklist និងវឌ្ឍនភាពធ្វើសមកាលនៅអ្នកអានអន្តរកម្ម (និងនៅទំព័រនេះពេល JavaScript បើក).</p>
       <div class="md-body" data-checklist-scope="learn:9">
 <h3>Lab៖ <code>labs/06-networks</code></h3>
-<p>តាមលំនាំដើម containers លើ bridge network ដែលអ្នកបង្កើតដូចគ្នា អាចទៅដល់គ្នា <strong>តាមឈ្មោះ container</strong> (DNS)។</p>
+<p>Container នីមួយៗមាន network namespace ផ្ទាល់ (ជំពូក 2)។ ហេតុនេះ <code>localhost</code> ក្នុង container គឺ <strong>container នោះ</strong> មិនមែន laptop របស់អ្នក និងមិនមែន sibling container។</p>
+<p>លើ default <code>bridge</code> network containers ជារឿយៗទៅដល់គ្នាតាម IP ប៉ុន្តែ <strong>មិន</strong> តាមឈ្មោះ container។ បង្កើត <strong>user-defined</strong> bridge ពេលចង់បាន DNS របស់ Docker។ Containers លើ user-defined bridge ដូចគ្នា ទើបទៅដល់គ្នា <strong>តាមឈ្មោះ container</strong>។</p>
 <pre><code class="language-bash">docker network create rean-net
 
 docker run -d --name rean-redis --network rean-net redis:7-alpine
@@ -59,11 +60,13 @@ docker run --rm --network rean-net redis:7-alpine \
   redis-cli -h rean-redis ping
 # → PONG
 </code></pre>
+<p>Ping ដូចគ្នា <strong>ដោយគ្មាន</strong> <code>--network rean-net</code> បរាជ័យ៖ client នៅ default bridge ដូច្នេះឈ្មោះ <code>rean-redis</code> មិន resolve។ Lab 06 ឱ្យអ្នករត់ភាគីទាំងពីរនៃការប្រៀបធៀបនោះ។</p>
 <p>Hostnames៖</p>
 <ul>
 <li>ពី container ផ្សេងលើ <code>rean-net</code>៖ <code>rean-redis</code></li>
 <li>ពីម៉ាស៊ីន host៖ ជាធម្មតាតាម ports ដែលផ្សាយ (<code>localhost:6379</code>) មិនមែនឈ្មោះខាងក្នុង</li>
 </ul>
+<p>Compose (ជំពូក 11) បង្កើត user-defined network សម្រាប់ project ដោយស្វ័យប្រវត្តិ។ ឈ្មោះ service (<code>db</code>, <code>redis</code>, <code>api</code>) ក្លាយជា DNS names លើ network នោះ។ ហេតុនេះ Lab 05 ប្រើ <code>db</code> ជា host របស់ Postgres មិនមែន <code>localhost</code>។</p>
 <h3>ប្រភេទ network (សាមញ្ញ)</h3>
 <table>
 <thead>
@@ -89,9 +92,17 @@ docker run --rm --network rean-net redis:7-alpine \
 <td>ច្រើន host (Swarm)</td>
 </tr>
 </tbody></table>
+<p>នៅលើ user-defined <code>bridge</code> សម្រាប់វគ្គនេះ។ <code>host</code> រំលង isolation។ <code>overlay</code> ជារបស់ cluster ច្រើន node។</p>
 <h3>ការផ្សាយ port ម្តងទៀត</h3>
 <p><code>-p HOST:CONTAINER</code> ប៉ះតែការចូល <strong>ពី host / ខាងក្រៅ</strong>។ Containers លើ Docker network ដូចគ្នា និយាយគ្នាតាម port <em>ក្នុង container</em> ដោយមិនចាំបាច់ <code>-p</code>។</p>
 <p>ឧទាហរណ៍៖ app ភ្ជាប់ <code>postgres:5432</code> ខាងក្នុង; ផ្សាយ <code>5432</code> តែពេលចង់ឱ្យឧបករណ៍លើ host (psql GUI) ភ្ជាប់។</p>
+<p>ការផ្សាយ <code>5432:5432</code> <strong>មិន</strong> ប្តូររបៀបដែល API រក Postgres ទេ។ API នៅតែប្រើ <code>db:5432</code> លើ Compose network។</p>
+<h3>ពិនិត្យខ្លួនឯង</h3>
+<ol>
+<li>ក្នុង container តើ <code>localhost</code> សំដៅទៅអ្វី?</li>
+<li>ហេតុអ្វី sibling container បរាជ័យក្នុងការទៅដល់ Redis តាមឈ្មោះលើ default bridge?</li>
+<li>ពេលណាអ្នកត្រូវការ <code>-p</code> ហើយពេលណាឈ្មោះ service របស់ Compose គ្រប់គ្រាន់?</li>
+</ol>
 <hr>
 
       </div>

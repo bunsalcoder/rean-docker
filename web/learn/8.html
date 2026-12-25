@@ -101,6 +101,13 @@ docker volume inspect rean-pgdata
 </ul>
 <h3>Beware of permissions</h3>
 <p>Bind mounts inherit host UID/GID issues. Prefer matching user in Dockerfile (<code>USER</code>) or fix ownership carefully.</p>
+<p>The container writable layer is fine for scratch files. It is the wrong place for database files: <code>docker rm</code> deletes that layer. Named volumes survive recreate (Lab 07).</p>
+<h3>Check yourself</h3>
+<ol>
+<li>Why is the container writable layer the wrong place for Postgres data?</li>
+<li>For production database files, do you want a named volume or a bind mount?</li>
+<li>What does <code>docker volume rm</code> delete?</li>
+</ol>
 <hr>
 
       </div>
