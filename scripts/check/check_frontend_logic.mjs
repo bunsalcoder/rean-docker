@@ -459,6 +459,10 @@ assert(
 assert(staticLabSample.includes("pair-cta") || staticLabSample.includes("pair.practice"), "static lab has pair CTA");
 assert(staticLabSample.includes("data-checklist-scope"), "static lab exposes checklist scope");
 assert(staticLabSample.includes("progress.js"), "static lab loads progress.js");
+const bootJs = readFileSync(join(ROOT, "web/assets/js/boot.js"), "utf8");
+assert(bootJs.includes("serviceWorker") && bootJs.includes("sw.js"), "boot.js registers the offline service worker");
+const swJs = readFileSync(join(ROOT, "web/sw.js"), "utf8");
+assert(swJs.includes("offline-precache.json") && swJs.includes("caches.open"), "service worker reads the offline precache");
 
 if (fail) {
   console.error("Frontend logic checks failed.");

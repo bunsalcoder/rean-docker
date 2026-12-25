@@ -51,7 +51,7 @@ English lessons are authored in the handbook and lab READMEs. The site copies un
 
 ```bash
 make sync    # generate web/content/en/ (needed before VS Code Live Server)
-make sitemap # regenerate crawlable HTML, sitemap, and search indexes
+make sitemap # regenerate crawlable HTML, sitemap, search indexes, and offline precache
 make ci-local    # check-all (includes sitemap dirty-tree) + Playwright browser (+ digests if Docker)
 make smoke          # CI labs job: compose smoke for labs 04, 05, 09, 12, 13
 make smoke-concept  # CI labs job: run.sh helpers for labs 01, 02, 03, 06, 07, 08, 10, 11, 14

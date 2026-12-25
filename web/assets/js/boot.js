@@ -2,6 +2,17 @@
   // Must load synchronously in <head> (no defer/async) so theme/locale apply
   // before first paint, and <rean-header> is defined before the parser hits it.
   try {
+    if ("serviceWorker" in navigator) {
+      const swUrl = new URL("sw.js", document.baseURI);
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      });
+    }
+  } catch (_) {
+    /* private mode or unsupported */
+  }
+
+  try {
     const storedTheme = localStorage.getItem("rean-theme");
     const theme =
       storedTheme === "light" || storedTheme === "dark"

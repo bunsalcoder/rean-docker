@@ -55,7 +55,7 @@ jobs:
         run: ./scripts/check/check_vendor_sri.sh
       - name: Verify vendor versions match package.json
         run: ./scripts/check/check_vendor_versions.sh
-      - name: Regenerate static pages, sitemap, robots.txt, and search indexes
+      - name: Regenerate static pages, sitemap, robots.txt, search indexes, and offline precache
         run: ./scripts/generate/site_artifacts.sh generate
       - name: Verify generated site artifacts are committed
         run: ./scripts/generate/site_artifacts.sh check

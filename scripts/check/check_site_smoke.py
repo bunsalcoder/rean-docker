@@ -188,6 +188,30 @@ def main() -> int:
         else:
             print(f"OK:    {index_path.name} chapter 19 keeps cheat-sheet commands")
 
+    precache_path = WEB / "assets" / "offline-precache.json"
+    try:
+        precache = json.loads(precache_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as err:
+        print(f"FAIL: offline-precache.json unreadable ({err})")
+        fail = 1
+        precache = {}
+    urls = precache.get("urls") or []
+    needed = (
+        "./learn/1.html",
+        "./learn/1.km.html",
+        "./lab/01-isolation-basics.html",
+        "./lab/01-isolation-basics.km.html",
+        "./content/en/guide.md",
+        "./sw.js",
+        "./assets/offline-precache.json",
+    )
+    missing = [url for url in needed if url not in urls]
+    if not precache.get("version") or missing:
+        print(f"FAIL: offline-precache.json missing version or URLs {missing}")
+        fail = 1
+    else:
+        print(f"OK:    offline-precache.json lists {len(urls)} URLs")
+
     def meta_description(page: Path) -> str:
         match = re.search(
             r'<meta name="description" content="([^"]*)"',
@@ -239,6 +263,8 @@ def main() -> int:
             "/assets/js/routes.js",
             "/assets/search-index-en.json",
             "/assets/search-index-km.json",
+            "/assets/offline-precache.json",
+            "/sw.js",
             "/content/en/guide.md",
             "/content/km/guide.md",
             "/learn/1.html",
