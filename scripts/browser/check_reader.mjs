@@ -3,7 +3,8 @@
  * Browser checks for the reader flows the Node sandbox does not exercise:
  * sidebar focus trap, search keyboard, locale switch, progress import,
  * next-lab prefetch, handbook cache paint, arrow-key paging, copy buttons,
- * and Khmer learn/lab reader paths (handbook, search index, prefetch, paging, copy).
+ * and Khmer learn/lab reader paths (handbook, search index, prefetch, paging, copy),
+ * plus offline reload of a cached chapter and Khmer lab page.
  */
 import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
@@ -403,6 +404,27 @@ async function checkKhmerCopyButton(page, base) {
   );
 }
 
+async function checkOfflineStaticPage(page, base) {
+  await page.goto(`${base}/index.html`, { waitUntil: "networkidle" });
+  const registered = await page.evaluate(async () => {
+    if (!("serviceWorker" in navigator)) return false;
+    const reg = await navigator.serviceWorker.ready;
+    return Boolean(reg.active);
+  });
+  assert(registered, "service worker activates on the home page");
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+
+  await page.goto(`${base}/learn/3.html`, { waitUntil: "networkidle" });
+  await page.context().setOffline(true);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  const heading = (await page.locator("h1").textContent()) || "";
+  assert(heading.includes("Core mental model"), "offline reload still shows a cached chapter page");
+  await page.goto(`${base}/lab/01-isolation-basics.km.html`, { waitUntil: "domcontentloaded" });
+  const kmHeading = (await page.locator("h1").textContent()) || "";
+  assert(kmHeading.includes("មូលដ្ឋាន isolation"), "offline navigation opens a cached Khmer lab page");
+  await page.context().setOffline(false);
+}
+
 async function main() {
   const { proc, base } = await startServer();
   let browser;
@@ -427,6 +449,7 @@ async function main() {
     await withPage(browser, desktop, (page) => checkKhmerCopyButton(page, base), {
       permissions: ["clipboard-read", "clipboard-write"],
     });
+    await withPage(browser, desktop, (page) => checkOfflineStaticPage(page, base));
   } catch (err) {
     fail = 1;
     console.error(err instanceof Error ? err.message : err);

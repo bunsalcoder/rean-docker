@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Shared site artifact helpers used by Make and GitHub Actions.
-#   generate — rebuild static pages, sitemap, robots.txt, search indexes
+#   generate — rebuild static pages, sitemap, robots.txt, search indexes, offline precache
 #   check    — fail if those paths drifted from git (run generate first in CI)
 set -euo pipefail
 
@@ -19,6 +19,7 @@ ARTIFACT_PATHS=(
   web/robots.txt
   web/assets/search-index-en.json
   web/assets/search-index-km.json
+  web/assets/offline-precache.json
   web/learn
   web/lab
 )
@@ -31,10 +32,12 @@ generate() {
   (cd web && node ../scripts/generate/generate_static_pages.mjs)
   python3 ./scripts/generate/generate_sitemap.py
   python3 ./scripts/generate/generate_search_index.py
+  python3 ./scripts/generate/generate_offline_precache.py
 }
 
 check() {
-  if ! git diff --exit-code -- "${ARTIFACT_PATHS[@]}"; then
+  if [[ -n "$(git status --porcelain -- "${ARTIFACT_PATHS[@]}")" ]]; then
+    git status --porcelain -- "${ARTIFACT_PATHS[@]}" >&2
     if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
       echo "::error::Generated site artifacts drifted from git. Run: make sitemap && commit the results."
     fi

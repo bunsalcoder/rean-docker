@@ -12,7 +12,7 @@
 - [ ] Handbook/lab README edits are the English source (`make sync` generates `web/content/en/`; do not commit those copies)
 - [ ] Khmer structure + parity still green (`make check-km` / `make check-km-parity`) when KM files changed
 - [ ] Lab callouts present if you edited a lab (`make check-lab-callouts`)
-- [ ] **Required after content/route edits:** `make sitemap` and commit `web/learn/`, `web/lab/`, `web/sitemap.xml`, `web/robots.txt`, `web/assets/search-index-*.json` (CI fails on drift)
+- [ ] **Required after content/route edits:** `make sitemap` and commit `web/learn/`, `web/lab/`, `web/sitemap.xml`, `web/robots.txt`, `web/assets/search-index-*.json`, `web/assets/offline-precache.json` (CI fails on drift)
 - [ ] Shared Node dep bumps use `make bump-node-deps` (not six separate lab PRs)
 - [ ] No secrets committed (`.env` stays ignored; `.env.example` only)
 

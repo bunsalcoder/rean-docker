@@ -30,7 +30,7 @@ Required checks for contributors: keep **CI** green on PRs into `develop`. Pages
 
 ## Edit English, then sync
 
-**Quick path (one lab README):** edit `labs/<id>/README.md` → update matching Khmer callouts/structure in `web/content/km/labs/<id>.md` → `make ci-local`. `make check-all` regenerates crawlable HTML, sitemap, and search indexes, then fails if those files drifted from git. Commit the regenerated `web/learn/`, `web/lab/`, sitemap, and search indexes. Do not commit `web/content/en/`.
+**Quick path (one lab README):** edit `labs/<id>/README.md` → update matching Khmer callouts/structure in `web/content/km/labs/<id>.md` → `make ci-local`. `make check-all` regenerates crawlable HTML, sitemap, search indexes, and the offline precache, then fails if those files drifted from git. Commit the regenerated `web/learn/`, `web/lab/`, sitemap, search indexes, and `web/assets/offline-precache.json`. Do not commit `web/content/en/`.
 
 ```bash
 # after changing the handbook or a lab README:
@@ -119,11 +119,11 @@ Canonical route tables live in `web/assets/routes.json`. Lab entries include `le
 
 ```bash
 make sync-routes   # refresh routes.js
-make sitemap       # static chapter/lab HTML + sitemap + search indexes
+make sitemap       # static chapter/lab HTML + sitemap + search indexes + offline precache
 make check-routes
 ```
 
-`make sitemap` runs `scripts/generate/site_artifacts.sh generate` (English copies, npm ci in `web/`, static HTML, sitemap, robots.txt, search indexes) so crawlable pages under `web/learn/` and `web/lab/` stay in sync with Markdown. Commit those files with the sitemap/search indexes. CI and Pages both call the same script, then `make check-site-artifacts` (dirty-tree gate).
+`make sitemap` runs `scripts/generate/site_artifacts.sh generate` (English copies, npm ci in `web/`, static HTML, sitemap, robots.txt, search indexes, offline precache) so crawlable pages under `web/learn/` and `web/lab/` stay in sync with Markdown. Commit those files with the sitemap, search indexes, and `web/assets/offline-precache.json`. CI and Pages both call the same script, then `make check-site-artifacts` (dirty-tree gate).
 
 `make check-secrets` runs gitleaks with `.gitleaks.toml`. Intentional teaching secrets (Labs 04 / 07 / 11 and `.env.example`) are allowlisted — real-looking credentials elsewhere still fail CI.
 
@@ -158,4 +158,4 @@ Add lab-specific extras as needed (`dist` for Lab 08, `watch-demo` for Lab 14, `
 
 ## Pull requests
 
-Open PRs against **`develop`** (not `main`). GitHub fills the PR body from [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) — use that checklist (including `make ci-local` and sitemap when content changes). Prefer **`make ci-local`** before opening a PR: it runs `make check-all` (English sync, Khmer structure/parity/headings, lab invariants/callouts, i18n keys, chapter titles, routes, links, vendor SRI/versions, sitemap/static-page dirty-tree, site smoke, frontend logic, local ShellCheck when installed, gitleaks), then Playwright reader checks via `make check-browser` (Node ≥20; same flows as CI’s browser job). CI also ShellChecks every script, builds lab Dockerfiles, smoke-tests labs 04, 05, 09, 12, and 13 via `make smoke`, runs concept helpers including Lab 03 (`make smoke-concept`), and fails on unfixed CRITICAL Trivy findings for Labs **05, 08 (slim), 09, 12, and 13**. Early or intentional anti-pattern images (03, 08-fat, leaky, secret demo) are built but not CRITICAL-gated. The Pages workflow deploys from `main` **only after CI succeeds**; PRs dry-run the site build. Keep secrets out of git (`.env` is ignored; commit `.env.example` only). After content that affects SEO/search, `make check-all` regenerates crawlable HTML, sitemap, and search indexes; commit those files so CI’s dirty-tree check stays green.
+Open PRs against **`develop`** (not `main`). GitHub fills the PR body from [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) — use that checklist (including `make ci-local` and sitemap when content changes). Prefer **`make ci-local`** before opening a PR: it runs `make check-all` (English sync, Khmer structure/parity/headings, lab invariants/callouts, i18n keys, chapter titles, routes, links, vendor SRI/versions, sitemap/static-page/offline-precache dirty-tree, site smoke, frontend logic, local ShellCheck when installed, gitleaks), then Playwright reader checks via `make check-browser` (Node ≥20; same flows as CI’s browser job). CI also ShellChecks every script, builds lab Dockerfiles, smoke-tests labs 04, 05, 09, 12, and 13 via `make smoke`, runs concept helpers including Lab 03 (`make smoke-concept`), and fails on unfixed CRITICAL Trivy findings for Labs **05, 08 (slim), 09, 12, and 13**. Early or intentional anti-pattern images (03, 08-fat, leaky, secret demo) are built but not CRITICAL-gated. The Pages workflow deploys from `main` **only after CI succeeds**; PRs dry-run the site build. Keep secrets out of git (`.env` is ignored; commit `.env.example` only). After content that affects SEO/search, `make check-all` regenerates crawlable HTML, sitemap, search indexes, and the offline precache; commit those files so CI’s dirty-tree check stays green.

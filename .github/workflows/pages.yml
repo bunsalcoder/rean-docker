@@ -38,7 +38,7 @@ jobs:
           fetch-depth: 0
       - name: Generate English site copies from sources
         run: ./scripts/sync/sync_en_content.sh
-      - name: Generate static pages, sitemap, robots.txt, and search indexes
+      - name: Generate static pages, sitemap, robots.txt, search indexes, and offline precache
         run: ./scripts/generate/site_artifacts.sh generate
       - name: Verify generated site artifacts are committed
         run: ./scripts/generate/site_artifacts.sh check

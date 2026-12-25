@@ -16,12 +16,13 @@ On `develop`, not yet on `main`:
 - Glossary terms used later in the path: Image, Container, Dockerfile, Volume, Bind mount, Compose, Healthcheck, Port publishing, USER, 12-factor, BuildKit, SBOM.
 - Course JSON-LD on the home page, covering the 20 numbered chapters in English and Khmer.
 - This changelog.
+- A service worker that caches chapter and lab pages for offline reading.
 
 ### Changed
 
 - Deepened thin handbook chapters 3, 6, 9, 10, and 15 so the chapter carries the *why* before the matching lab.
 - How to use this guide now includes answering Check yourself before opening the matching lab.
-- `make check-all` regenerates crawlable HTML, sitemap, and search indexes, then fails if those files drifted from git.
+- `make check-all` regenerates crawlable HTML, sitemap, search indexes, and the offline precache, then fails if those files drifted from git.
 - English site copies under `web/content/en/` are generated from the handbook and lab READMEs and are not committed.
 - Scripts live under `scripts/check`, `scripts/sync`, `scripts/generate`, and related job folders.
 
