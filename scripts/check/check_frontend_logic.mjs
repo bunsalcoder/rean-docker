@@ -259,6 +259,7 @@ assert(ciTerms.length === 1 && ciTerms[0].includes("github actions"), "ci expand
 
 const home = readFileSync(join(ROOT, "web/index.html"), "utf8");
 assert(home.includes("home.startTitle") && home.includes("start-steps"), "home has first-30-minutes onboarding");
+assert(home.includes('type="application/ld+json"') && home.includes('"@type": "Course"'), "home has Course JSON-LD");
 const searchJs = readFileSync(join(ROOT, "web/assets/js/search.js"), "utf8");
 assert(searchJs.includes('role="combobox"'), "search input uses combobox pattern");
 assert(searchJs.includes("aria-activedescendant"), "search tracks aria-activedescendant");

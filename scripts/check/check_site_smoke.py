@@ -50,6 +50,10 @@ CSP_RE = re.compile(
     r'<meta\s+http-equiv="Content-Security-Policy"\s+content="[^"]+"\s*/?>',
     re.I,
 )
+LD_JSON_RE = re.compile(
+    r'<script\s+type="application/ld\+json">\s*(.*?)\s*</script>',
+    re.I | re.S,
+)
 
 
 def fetch(url: str) -> tuple[int, str]:
@@ -98,6 +102,63 @@ def main() -> int:
             a11y_ok = False
         if a11y_ok:
             print(f"OK:    {page} skip-link → #main")
+
+    index_html = (WEB / "index.html").read_text(encoding="utf-8")
+    ld_match = LD_JSON_RE.search(index_html)
+    if not ld_match:
+        print("FAIL: index.html missing Course JSON-LD")
+        fail = 1
+    else:
+        try:
+            course = json.loads(ld_match.group(1))
+        except json.JSONDecodeError as err:
+            print(f"FAIL: index.html JSON-LD is not valid JSON ({err})")
+            fail = 1
+            course = {}
+        parts = course.get("hasPart") or []
+        numbered = [str(i) for i in range(1, 21)]
+        chapter_ids_in_course = [
+            str(part.get("position"))
+            for part in parts
+            if isinstance(part, dict)
+        ]
+        i18n = (WEB / "assets" / "js" / "i18n.js").read_text(encoding="utf-8")
+        expected_names = []
+        for n in range(1, 21):
+            title_match = re.search(
+                rf'"chapter\.{n}":\s*"((?:\\.|[^"\\])*)"',
+                i18n,
+            )
+            expected_names.append(
+                title_match.group(1).replace('\\"', '"') if title_match else ""
+            )
+        actual_names = [
+            part.get("name") for part in parts if isinstance(part, dict)
+        ]
+        expected_urls = [
+            f"https://bunsalcoder.github.io/rean-docker/learn/{n}.html"
+            for n in range(1, 21)
+        ]
+        actual_urls = [
+            part.get("url") for part in parts if isinstance(part, dict)
+        ]
+        if course.get("@type") != "Course":
+            print(f"FAIL: index.html JSON-LD @type is {course.get('@type')!r}")
+            fail = 1
+        elif course.get("inLanguage") != ["en", "km"]:
+            print("FAIL: index.html JSON-LD must list inLanguage en and km")
+            fail = 1
+        elif chapter_ids_in_course != numbered:
+            print("FAIL: index.html JSON-LD hasPart must list chapters 1–20")
+            fail = 1
+        elif actual_names != expected_names:
+            print("FAIL: index.html JSON-LD chapter names drifted from i18n chapter.* titles")
+            fail = 1
+        elif actual_urls != expected_urls:
+            print("FAIL: index.html JSON-LD chapter URLs must point at learn/1.html–learn/20.html")
+            fail = 1
+        else:
+            print("OK:    index.html Course JSON-LD covers chapters 1–20")
 
     boot_js = (WEB / "assets" / "js" / "boot.js").read_text(encoding="utf-8")
     for needle, label in BOOT_A11Y_MARKERS:
