@@ -26,7 +26,7 @@ help:
 	@echo "  make check-site-smoke  # HTTP smoke for pages, routes, indexes, 404"
 	@echo "  make check-frontend-logic  # Node tests for guide split + checklist keys"
 	@echo "  make check-browser         # Playwright: EN/KM reader flows (sidebar, search, locale, prefetch, copy)"
-	@echo "  make check-all     # content + titles + callouts + i18n + routes + links + vendor + smoke + shell + secrets"
+	@echo "  make check-all     # content + titles + callouts + i18n + routes + links + vendor + sitemap dirty-tree + site smoke + shell + secrets"
 	@echo "  make static-pages  # regenerate crawlable chapter/lab HTML under web/learn|lab"
 	@echo "  make sitemap       # static pages + sitemap, robots.txt, and search indexes"
 	@echo "  make sync-km-i18n  # refresh Khmer chapter + appendix titles in i18n-km.js from km guide"
@@ -37,7 +37,8 @@ help:
 	@echo "  make refresh-digests-check # fail if Lab 13 Compose digests drifted from Hub"
 	@echo "  make smoke         # compose smoke via labs 04, 05, 09, 12, 13 run.sh"
 	@echo "  make smoke-concept # run.sh helpers for labs 01–03, 06–08, 10, 11, 14"
-	@echo "  make ci-local      # check-all + sitemap dirty-tree + browser (+ digests if Docker)"
+	@echo "  make ci-local      # check-all + Playwright browser (+ digests if Docker)"
+	@echo "                     # CI also runs make smoke, make smoke-concept, and Trivy"
 	@echo ""
 	@echo "Override port:  make serve PORT=8080"
 
@@ -60,7 +61,7 @@ check: sync
 check-km: sync
 	./scripts/check/check_km_content.sh
 
-check-all: check check-km check-km-parity check-km-headings check-lab-invariants check-lab-callouts check-i18n-keys check-chapter-titles check-routes check-links check-vendor-sri check-vendor-versions check-site-smoke check-frontend-logic check-shell check-secrets
+check-all: check check-km check-km-parity check-km-headings check-lab-invariants check-lab-callouts check-i18n-keys check-chapter-titles check-routes check-links check-vendor-sri check-vendor-versions sitemap check-site-artifacts check-site-smoke check-frontend-logic check-shell check-secrets
 
 check-km-parity: sync
 	./scripts/check/check_km_parity.sh
@@ -140,7 +141,7 @@ smoke:
 smoke-concept:
 	./scripts/labs/smoke_concept_labs.sh
 
-ci-local: check-all sitemap check-site-artifacts check-browser
+ci-local: check-all check-browser
 	@if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then \
 		$(MAKE) refresh-digests-check; \
 	else \
@@ -148,4 +149,5 @@ ci-local: check-all sitemap check-site-artifacts check-browser
 	fi
 	@echo ""
 	@echo "ci-local passed (content + shell + secrets + sitemap + search index + static pages + browser)."
-	@echo "Optional with Docker:  make smoke && make smoke-concept"
+	@echo "CI labs job still requires Docker: make refresh-digests-check && make smoke && make smoke-concept"
+	@echo "CI also Trivy-scans Labs 05, 08 slim, 09, 12, and 13 and fails on unfixed CRITICAL."
