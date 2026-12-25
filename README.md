@@ -52,9 +52,9 @@ English lessons are authored in the handbook and lab READMEs. The site copies un
 ```bash
 make sync    # generate web/content/en/ (needed before VS Code Live Server)
 make sitemap # regenerate crawlable HTML, sitemap, and search indexes
-make ci-local    # check-all + sitemap dirty-tree + Playwright browser (+ digests if Docker)
-make smoke          # optional: compose smoke for labs 04, 05, 09, 12, 13
-make smoke-concept  # optional: run.sh helpers for labs 01, 02, 06, 07, 08, 10, 11, 14
+make ci-local    # check-all (includes sitemap dirty-tree) + Playwright browser (+ digests if Docker)
+make smoke          # CI labs job: compose smoke for labs 04, 05, 09, 12, 13
+make smoke-concept  # CI labs job: run.sh helpers for labs 01, 02, 03, 06, 07, 08, 10, 11, 14
 ```
 
 `make serve` generates the English copies for you. Or run the scripts directly: `./scripts/sync/sync_en_content.sh` / `./scripts/check/check_content_sync.sh`.
@@ -66,7 +66,7 @@ Khmer files under `web/content/km/` are **hand-translated**, so they are not byt
 ```bash
 make check-km    # fail if Khmer drifted from the English structure
 make check-km-parity  # fail if Khmer labs drift in checklists, code blocks, or teaching invariants
-make check-all   # run English + Khmer structure + parity + link checks
+make check-all   # English + Khmer structure + parity + links + sitemap dirty-tree
 ```
 
 `make check-km` (`./scripts/check/check_km_content.sh`) confirms that:

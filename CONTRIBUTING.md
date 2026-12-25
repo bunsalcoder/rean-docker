@@ -11,7 +11,7 @@ Handbook English is canonical in `docs/DOCKER_FROM_ZERO_TO_HERO.md`. Lab English
 
 Day-to-day work: branch from **`develop`**, open PRs into **`develop`**. Dependabot is configured the same way (`target-branch: develop`).
 
-**Promote to learners:** open a PR (or merge) **`develop` → `main`**. CI must pass; Pages then deploys from `main`. Before promoting, run `make ci-local` locally; if Docker is available, also `make smoke` and `make smoke-concept`.
+**Promote to learners:** open a PR (or merge) **`develop` → `main`**. CI must pass; Pages then deploys from `main`. Before promoting, run `make ci-local` locally. CI’s labs job also runs `make refresh-digests-check`, `make smoke`, `make smoke-concept`, and Trivy — run those locally when Docker is available.
 
 Do not treat a stale local `main` as current — update from `origin/main` only when releasing, or check out `develop` for active work.
 
@@ -30,7 +30,7 @@ Required checks for contributors: keep **CI** green on PRs into `develop`. Pages
 
 ## Edit English, then sync
 
-**Quick path (one lab README):** edit `labs/<id>/README.md` → update matching Khmer callouts/structure in `web/content/km/labs/<id>.md` → `make sitemap && make ci-local`. Commit the regenerated `web/learn/`, `web/lab/`, sitemap, and search indexes. Do not commit `web/content/en/`.
+**Quick path (one lab README):** edit `labs/<id>/README.md` → update matching Khmer callouts/structure in `web/content/km/labs/<id>.md` → `make ci-local`. `make check-all` regenerates crawlable HTML, sitemap, and search indexes, then fails if those files drifted from git. Commit the regenerated `web/learn/`, `web/lab/`, sitemap, and search indexes. Do not commit `web/content/en/`.
 
 ```bash
 # after changing the handbook or a lab README:
@@ -57,10 +57,10 @@ make check-km-parity  # checklist/code-fence counts + teaching invariants (IMAGE
 make check-km-headings  # fail if Khmer handbook ###/#### titles are Latin-only
 make check-links # HTML/CSS/MD local link targets + labs/<id> mentions
 make check-chapter-titles  # fail if chapter.* UI strings drift from handbook headings
-make check-all   # generate EN copies + KM/titles/callouts/i18n/routes/links/vendor/site smoke/frontend logic/shell/secrets
+make check-all   # generate EN copies + KM/titles/callouts/i18n/routes/links/vendor + sitemap dirty-tree + site smoke/frontend logic/shell/secrets
 make check-browser  # Playwright EN/KM reader flows (Node ≥20; downloads Chromium on first run)
 make check-shell # ShellCheck (skips if not installed; CI always runs it)
-make ci-local    # check-all + sitemap dirty-tree + check-browser
+make ci-local    # check-all + check-browser (+ digests when Docker is up)
 ```
 
 Lab callouts (**required**, at least one per lab): use a labeled blockquote so the reader turns it into a styled widget — `> **Expected output:** …`, `> **Common error:** …`, `> **Hint:**` / `> **Tip:**`, `> **Pitfall:**` (Khmer: `លទ្ធផលដែលរំពឹងទុក`, `កំហុសទូទៅ`, `គន្លឹះ`, `អន្ទាក់`). `make check-lab-callouts` (part of `make check-all`) fails if a lab README or its Khmer copy has none.
@@ -158,4 +158,4 @@ Add lab-specific extras as needed (`dist` for Lab 08, `watch-demo` for Lab 14, `
 
 ## Pull requests
 
-Open PRs against **`develop`** (not `main`). GitHub fills the PR body from [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) — use that checklist (including `make ci-local` and sitemap when content changes). Prefer **`make ci-local`** before opening a PR: it runs `make check-all` (English sync, Khmer structure/parity/headings, lab invariants/callouts, i18n keys, chapter titles, routes, links, vendor SRI/versions, site smoke, frontend logic, local ShellCheck when installed, gitleaks), regenerates and dirty-tree-checks site artifacts, then Playwright reader checks via `make check-browser` (Node ≥20; same flows as CI’s browser job). CI also ShellChecks every script, builds lab Dockerfiles, smoke-tests labs 04, 05, 09, 12, and 13 via `make smoke`, runs concept helpers including Lab 03 (`make smoke-concept`), and fails on unfixed CRITICAL Trivy findings for Labs **05, 08 (slim), 09, 12, and 13**. Early or intentional anti-pattern images (03, 08-fat, leaky, secret demo) are built but not CRITICAL-gated. The Pages workflow deploys from `main` **only after CI succeeds**; PRs dry-run the site build. Keep secrets out of git (`.env` is ignored; commit `.env.example` only). After content that affects SEO/search, run `make sitemap` and commit the generated files so CI’s dirty-tree check stays green.
+Open PRs against **`develop`** (not `main`). GitHub fills the PR body from [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) — use that checklist (including `make ci-local` and sitemap when content changes). Prefer **`make ci-local`** before opening a PR: it runs `make check-all` (English sync, Khmer structure/parity/headings, lab invariants/callouts, i18n keys, chapter titles, routes, links, vendor SRI/versions, sitemap/static-page dirty-tree, site smoke, frontend logic, local ShellCheck when installed, gitleaks), then Playwright reader checks via `make check-browser` (Node ≥20; same flows as CI’s browser job). CI also ShellChecks every script, builds lab Dockerfiles, smoke-tests labs 04, 05, 09, 12, and 13 via `make smoke`, runs concept helpers including Lab 03 (`make smoke-concept`), and fails on unfixed CRITICAL Trivy findings for Labs **05, 08 (slim), 09, 12, and 13**. Early or intentional anti-pattern images (03, 08-fat, leaky, secret demo) are built but not CRITICAL-gated. The Pages workflow deploys from `main` **only after CI succeeds**; PRs dry-run the site build. Keep secrets out of git (`.env` is ignored; commit `.env.example` only). After content that affects SEO/search, `make check-all` regenerates crawlable HTML, sitemap, and search indexes; commit those files so CI’s dirty-tree check stays green.
