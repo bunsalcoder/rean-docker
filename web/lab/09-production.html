@@ -53,8 +53,63 @@
 <p><strong>Advanced.</strong> Production Compose habits — healthchecks, limits, and a hardened runtime.</p>
 <h2>Goal</h2>
 <p>Run an API with healthchecks, <code>init</code>, restart policy, read-only rootfs, dropped capabilities, log rotation, and resource limits. The published port is bound to localhost only.</p>
+<p>Pair with handbook <strong>Chapter 13</strong>. Read <code>compose.yaml</code> first so each key has a job before you <code>up</code>.</p>
 <p><strong>Optional helper:</strong> <code>./run.sh</code> brings the stack up, curls <code>/health</code>, and checks the 256MiB memory limit. Prefer typing the README commands yourself the first time.</p>
 <h2>Steps</h2>
+<h3>1. Read <code>compose.yaml</code> against Chapter 13</h3>
+<p>Open <code>labs/09-production/compose.yaml</code> and match each habit:</p>
+<table>
+<thead>
+<tr>
+<th>Chapter 13 habit</th>
+<th>Compose key in this lab</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pin a local image name after build</td>
+<td><code>image: rean-prod-api:1.0</code> (plus digest-pinned <code>FROM</code> in the Dockerfile)</td>
+</tr>
+<tr>
+<td>Restart policy</td>
+<td><code>restart: unless-stopped</code></td>
+</tr>
+<tr>
+<td>Init / PID 1</td>
+<td><code>init: true</code></td>
+</tr>
+<tr>
+<td>Read-only root filesystem</td>
+<td><code>read_only: true</code> + <code>tmpfs: /tmp</code></td>
+</tr>
+<tr>
+<td>Drop capabilities</td>
+<td><code>cap_drop: [ALL]</code> + <code>no-new-privileges:true</code></td>
+</tr>
+<tr>
+<td>Cap json-file logs</td>
+<td><code>logging.options.max-size</code> / <code>max-file</code></td>
+</tr>
+<tr>
+<td>Healthcheck</td>
+<td><code>healthcheck.test</code> uses <code>node</code> + <code>fetch</code> (Alpine often has no <code>wget</code>/<code>curl</code>)</td>
+</tr>
+<tr>
+<td>Resource limits</td>
+<td><code>deploy.resources.limits</code> (<code>256M</code> memory, <code>0.50</code> CPU)</td>
+</tr>
+<tr>
+<td>Localhost publish</td>
+<td><code>127.0.0.1:3000:3000</code></td>
+</tr>
+</tbody></table>
+<p>Also open the <code>Dockerfile</code>: <code>USER node</code>, digest-pinned <code>FROM</code>, and the <code>npm</code> / <code>corepack</code> strip after <code>npm ci</code>.</p>
+<aside class="md-callout md-callout-hint" role="note">
+<div class="md-callout-body">
+<p class="md-callout-title">Tip</p>
+<p><code>read_only: true</code> makes the container root filesystem read-only. The API still needs a writable <code>/tmp</code>, which is why this file mounts <code>tmpfs</code>.</p>
+</div>
+</aside>
+<h3>2. Bring the stack up</h3>
 <pre><code class="language-bash">cd labs/09-production
 
 docker compose up --build -d
@@ -68,12 +123,15 @@ docker inspect --format=&#39;{{json .State.Health}}&#39; &quot;$(docker compose 
 docker inspect --format=&#39;Memory={{.HostConfig.Memory}} NanoCPUs={{.HostConfig.NanoCpus}}&#39; \
   &quot;$(docker compose ps -q api)&quot;
 
+docker inspect --format=&#39;ReadonlyRootfs={{.HostConfig.ReadonlyRootfs}} CapDrop={{json .HostConfig.CapDrop}}&#39; \
+  &quot;$(docker compose ps -q api)&quot;
+
 docker compose down
 </code></pre>
 <details class="md-callout md-callout-expected">
 <summary class="md-callout-title">Expected output</summary>
 <div class="md-callout-body">
-<p><code>docker compose ps</code> shows the API as healthy, <code>/health</code> returns OK, and <code>HostConfig.Memory</code> prints <code>268435456</code> (256MiB).</p>
+<p><code>docker compose ps</code> shows the API as healthy, <code>/health</code> returns OK, <code>HostConfig.Memory</code> prints <code>268435456</code> (256MiB), <code>ReadonlyRootfs=true</code>, and <code>CapDrop</code> includes <code>ALL</code>.</p>
 </div>
 </details>
 <aside class="md-callout md-callout-hint" role="note">
@@ -97,8 +155,10 @@ docker compose down
 </ul>
 <h2>Success criteria</h2>
 <ul>
+<li><input disabled="" type="checkbox"> You matched at least 5 Chapter 13 habits to keys in <code>compose.yaml</code></li>
 <li><input disabled="" type="checkbox"> Container reports healthy</li>
 <li><input disabled="" type="checkbox"> <code>HostConfig.Memory</code> is <code>268435456</code> (256MiB limit applied)</li>
+<li><input disabled="" type="checkbox"> <code>ReadonlyRootfs</code> is <code>true</code> and <code>CapDrop</code> includes <code>ALL</code></li>
 <li><input disabled="" type="checkbox"> You can list at least 5 production practices from the main guide chapter 13</li>
 </ul>
 <h2>Next</h2>

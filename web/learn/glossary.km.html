@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#f2f6fa" />
     <link rel="manifest" href="./site.webmanifest" />
     <title>វចនានុក្រម — rean-docker</title>
-    <meta name="description" content="Containerization: ការវេចខ្ចប់ app ជាមួយ dependency របស់វា ទៅជាឯកតាដាច់ដោយឡែកលើ kernel រួម. OCI: Open Container Initiative គឺស្តង់ដារសម្រាប់ image និង runtime…" />
+    <meta name="description" content="Containerization: ការវេចខ្ចប់ app ជាមួយ dependency របស់វា ទៅជាឯកតាដាច់ដោយឡែកលើ kernel រួម. Image: គំរូអានបានតែ (filesystem layers + config) សម្រាប់ចាប់ផ្តើម…" />
     <link rel="canonical" href="https://bunsalcoder.github.io/rean-docker/learn/glossary.km.html" />
     <link rel="alternate" hreflang="en" href="https://bunsalcoder.github.io/rean-docker/learn/glossary.html" />
     <link rel="alternate" hreflang="km" href="https://bunsalcoder.github.io/rean-docker/learn/glossary.km.html" />
@@ -17,12 +17,12 @@
     <meta property="og:site_name" content="rean-docker" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="វចនានុក្រម — rean-docker" />
-    <meta property="og:description" content="Containerization: ការវេចខ្ចប់ app ជាមួយ dependency របស់វា ទៅជាឯកតាដាច់ដោយឡែកលើ kernel រួម. OCI: Open Container Initiative គឺស្តង់ដារសម្រាប់ image និង runtime…" />
+    <meta property="og:description" content="Containerization: ការវេចខ្ចប់ app ជាមួយ dependency របស់វា ទៅជាឯកតាដាច់ដោយឡែកលើ kernel រួម. Image: គំរូអានបានតែ (filesystem layers + config) សម្រាប់ចាប់ផ្តើម…" />
     <meta property="og:url" content="https://bunsalcoder.github.io/rean-docker/learn/glossary.km.html" />
     <meta property="og:image" content="https://bunsalcoder.github.io/rean-docker/assets/img/hero-harbor.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="វចនានុក្រម — rean-docker" />
-    <meta name="twitter:description" content="Containerization: ការវេចខ្ចប់ app ជាមួយ dependency របស់វា ទៅជាឯកតាដាច់ដោយឡែកលើ kernel រួម. OCI: Open Container Initiative គឺស្តង់ដារសម្រាប់ image និង runtime…" />
+    <meta name="twitter:description" content="Containerization: ការវេចខ្ចប់ app ជាមួយ dependency របស់វា ទៅជាឯកតាដាច់ដោយឡែកលើ kernel រួម. Image: គំរូអានបានតែ (filesystem layers + config) សម្រាប់ចាប់ផ្តើម…" />
     <meta name="twitter:image" content="https://bunsalcoder.github.io/rean-docker/assets/img/hero-harbor.jpg" />
     <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="./assets/img/favicon.ico" sizes="any" />
@@ -61,6 +61,18 @@
 <td>ការវេចខ្ចប់ app ជាមួយ dependency របស់វា ទៅជាឯកតាដាច់ដោយឡែកលើ kernel រួម</td>
 </tr>
 <tr>
+<td>Image</td>
+<td>គំរូអានបានតែ (filesystem layers + config) សម្រាប់ចាប់ផ្តើម containers</td>
+</tr>
+<tr>
+<td>Container</td>
+<td>ធាតុដែលកំពុងរត់ ឬបានឈប់ នៃ image មួយ ជាមួយ writable layer</td>
+</tr>
+<tr>
+<td>Dockerfile</td>
+<td>រូបមន្តដែលប្រាប់ Docker ពីរបៀប build image</td>
+</tr>
+<tr>
 <td>OCI</td>
 <td>Open Container Initiative គឺស្តង់ដារសម្រាប់ image និង runtime</td>
 </tr>
@@ -87,6 +99,42 @@
 <tr>
 <td>Registry</td>
 <td>ឃ្លាំងពីចម្ងាយសម្រាប់ image</td>
+</tr>
+<tr>
+<td>Volume</td>
+<td>ឃ្លាំងដែល Docker គ្រប់គ្រង ហើយនៅរស់បន្ទាប់ពី <code>docker rm</code></td>
+</tr>
+<tr>
+<td>Bind mount</td>
+<td>Path លើ host ដែល mount ចូល container (ល្អសម្រាប់កែផ្ទាល់; មានបញ្ហា UID)</td>
+</tr>
+<tr>
+<td>Compose</td>
+<td>ឧបករណ៍ និងទម្រង់ YAML សម្រាប់ app ពហុ container លើ host តែមួយ</td>
+</tr>
+<tr>
+<td>Healthcheck</td>
+<td>Probe ដែល Docker/Compose រត់ ដើម្បីសម្រេចថា container healthy</td>
+</tr>
+<tr>
+<td>Port publishing</td>
+<td><code>-p HOST:CONTAINER</code> ដើម្បីឱ្យ host (ឬខាងក្រៅ) ទៅដល់ port របស់ container</td>
+</tr>
+<tr>
+<td>USER</td>
+<td>ពាក្យបញ្ជា Dockerfile ដែលកំណត់ user ពេលរត់ (ចូលចិត្តមិនមែន root)</td>
+</tr>
+<tr>
+<td>12-factor</td>
+<td>Image ដូចគ្នា, config ពេលរត់ខុសគ្នាតាមបរិស្ថាន</td>
+</tr>
+<tr>
+<td>BuildKit</td>
+<td>Builder ទំនើបរបស់ Docker (cache mounts, build secrets, SBOM)</td>
+</tr>
+<tr>
+<td>SBOM</td>
+<td>Software Bill of Materials — បញ្ជីអ្វីដែល image មាន</td>
 </tr>
 <tr>
 <td>Orchestrator</td>

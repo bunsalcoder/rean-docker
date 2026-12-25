@@ -122,6 +122,8 @@ docker run --rm -v /tmp/lab07-bind:/data alpine:3.22 cat /data/note.txt
 <h2>Success criteria</h2>
 <ul>
 <li><input disabled="" type="checkbox"> Data survived container recreation</li>
+<li><input disabled="" type="checkbox"> The bind-mount contrast printed <code>hello</code> from the host file</li>
+<li><input disabled="" type="checkbox"> After <code>docker rm -f</code>, the named volume still existed until <code>docker volume rm</code></li>
 <li><input disabled="" type="checkbox"> You know when to use a volume vs a bind mount</li>
 </ul>
 <h2>Next</h2>

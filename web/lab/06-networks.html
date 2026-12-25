@@ -103,6 +103,9 @@ docker rm -f lab06-redis &amp;&amp; docker network rm lab06-net
 <h2>Success criteria</h2>
 <ul>
 <li><input disabled="" type="checkbox"> <code>PONG</code> when on the same network</li>
+<li><input disabled="" type="checkbox"> The ping without <code>--network lab06-net</code> failed (name did not resolve)</li>
+<li><input disabled="" type="checkbox"> The <code>--network-alias cache</code> experiment returned <code>PONG</code></li>
+<li><input disabled="" type="checkbox"> Leftover <code>lab06-redis</code> / <code>lab06-net</code> are removed</li>
 <li><input disabled="" type="checkbox"> You can explain why host <code>localhost</code> is wrong for sibling containers</li>
 </ul>
 <h2>Next</h2>

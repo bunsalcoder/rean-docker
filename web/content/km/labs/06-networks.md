@@ -60,6 +60,9 @@ docker rm -f lab06-redis && docker network rm lab06-net
 ## លក្ខខណ្ឌជោគជ័យ
 
 - [ ] `PONG` ពេលនៅលើ network ដូចគ្នា
+- [ ] Ping ដោយគ្មាន `--network lab06-net` បរាជ័យ (ឈ្មោះមិន resolve)
+- [ ] ការសាកល្បង `--network-alias cache` ត្រឡប់ `PONG`
+- [ ] `lab06-redis` / `lab06-net` ដែលនៅសល់ត្រូវបានលុប
 - [ ] អ្នកអាចពន្យល់ថាហេតុអ្វី `localhost` លើ host ខុសសម្រាប់ containers បងប្អូន
 
 ## បន្ទាប់

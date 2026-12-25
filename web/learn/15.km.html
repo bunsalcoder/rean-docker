@@ -51,22 +51,40 @@
       <div class="md-body" data-checklist-scope="learn:15">
 <h3>Lab៖ <code>labs/11-security</code></h3>
 <p>ប្រៀបធៀប <code>whoami</code> លើ image ដែលមិនមែន root ធៀប Alpine, build ជាមួយ BuildKit <code>--secret</code> (គ្មានអ្វីក្នុង <code>docker history</code>) ហើយស្កេនដោយ Trivy បើចង់។ Lab 04 បានបង្ហាញ anti-pattern <code>ENV</code> ដែលលេច secret រួចហើយ។</p>
-<ol>
-<li><strong>កុំរត់ជា root</strong> ក្នុង containers production ពេលអាចជៀសបាន។</li>
-<li><strong>ស្កេន images</strong> រក CVEs (<code>docker scout</code>, Trivy, Grype)។</li>
-<li><strong>Base images តូច</strong> + multi-stage។</li>
-<li><strong>កុំ commit secrets</strong>; កុំ <code>ENV PASSWORD=...</code> ជាមួយ secret ពិតក្នុង Dockerfile។</li>
-<li><strong>Pin digests</strong> សម្រាប់គ្រប់គ្រង supply-chain ដែលសំខាន់៖</li>
-</ol>
+<p>Containers ចែក kernel របស់ host (ជំពូក 2)។ ការរឹតគឺរបៀបបង្រួមអ្វីដែល process ដែលត្រូវ compromise អាចធ្វើបាន។ Lab 11 ជាការអនុវត្តដៃ; ជំពូកនេះជា <em>ហេតុអ្វី</em> នៅពីក្រោយទម្លាប់នីមួយៗ។</p>
+<h3>1. កុំរត់ជា root ពេលអាចជៀសបាន</h3>
+<p>Root ក្នុង container នៅតែជា root សម្រាប់ process នោះ។ បើ app ត្រូវ compromise process root មានផ្លូវខ្លីជាងក្នុងការបំផ្លាញ filesystem របស់ container ហើយបើមាន privilege បន្ថែម អាចដល់ host។</p>
+<p>Lab 03 បញ្ចប់ដោយ <code>USER node</code> រួចហើយ។ Lab 11 ឱ្យអ្នកប្រៀបធៀប <code>whoami</code> លើ image នោះធៀប Alpine (ដែលនៅ root)។ ចូលចិត្ត <code>USER</code> មិនមែន root ក្នុង production images (Lab 09)។</p>
+<h3>2. ស្កេន images មុន promote</h3>
+<pre><code class="language-bash">docker run --rm aquasec/trivy:0.63.0 image alpine:3.22
+</code></pre>
+<p>អានរបាយការណ៍។ រកឃើញ LOW ជារឿងធម្មតា។ Unfixed CRITICAL ក្នុង images ដែលអ្នកដឹក គឺអ្វីដែល CI នៃ repo នេះធ្វើឱ្យបរាជ័យ (Labs 05, 08 slim, 09, 12 និង 13)។ Images បង្រៀនដំបូង (Lab 03, Lab 08 fat) ត្រូវបាន build ក្នុង CI ប៉ុន្តែមិននៅលើ CRITICAL gate — pipeline បៃតងមិនមានន័យថា Dockerfile ទាំងអស់ស្អាតសម្រាប់ production ទេ។</p>
+<h3>3. ចាប់ផ្តើមពី base តូច រួច multi-stage</h3>
+<p>Image ធំដឹក compilers និង package managers ដែល app ពេលរត់មិនត្រូវការ។ Package បន្ថែមនីមួយៗគឺផ្ទៃ CVE បន្ថែម។ ជំពូក 12 / Lab 08 ទុក compiler ក្នុង build stage ហើយចម្លងតែ runtime artifacts ទៅមុខ។</p>
+<h3>4. ទុក secrets ចេញពី git និងចេញពី layers</h3>
+<p>កុំ commit secrets ពិត។ កុំ <code>ENV PASSWORD=...</code> ជាមួយ secret ពិតក្នុង Dockerfile។ Lab 04 បានបង្ហាញការលេចនោះក្នុង <code>docker history</code>។ Lab 11 បង្ហាញ BuildKit <code>--secret</code> mount ដែលមានសម្រាប់ <code>RUN</code> មួយ ហើយមិននៅក្នុង layer។</p>
+<h3>5. Pin digests ពេល bits ពិតសំខាន់</h3>
+<p>Tag ផ្លាស់។ Digest (<code>image@sha256:…</code>) គឺមាតិកាដែលអ្នកបាន pull ពិត។</p>
 <pre><code class="language-bash">docker image inspect alpine:3.22 --format &#39;{{index .RepoDigests 0}}&#39;
 # Labs 05/08(slim)/09/12/13 pin FROM node:22-alpine@sha256:…; Lab 13 Compose pin Postgres/Redis ដែរ។
 </code></pre>
 <pre><code class="language-bash">docker pull nginx@sha256:...
 </code></pre>
-<ol start="6">
-<li><strong>ដក capabilities</strong> / ប្រើជម្រើសសុវត្ថិភាពពេលត្រូវ (<code>--cap-drop ALL</code>)។</li>
-<li><strong>ធ្វើបច្ចុប្បន្នភាព Engine</strong> ឱ្យទាន់។</li>
-<li><strong>ចាត់ Docker socket ដូច root</strong> — mount <code>/var/run/docker.sock</code> ចូល container ស្ទើរតែដូចឱ្យ container នោះ root លើ host។</li>
+<p>Labs ដំបូងប្រើ series tags ដើម្បីឱ្យឯកសារអានងាយ។ Labs ដែលគិតបែប production pin Node តាម digest។ Refresh pins ទាំងនោះពេលអ្នកផ្សាយចេញ security rebuild (Dependabot / <code>make refresh-digests</code> ក្នុង repo នេះ)។</p>
+<h3>6. ដក capabilities និងរារាំងការឡើង privilege</h3>
+<p>Linux <strong>capabilities</strong> ជាចំណែកនៃអំណាច root (<code>NET_BIND_SERVICE</code>, <code>SYS_ADMIN</code>, …)។ ដកអ្វីដែល app មិនត្រូវការ៖</p>
+<pre><code class="language-bash">docker run --rm --cap-drop ALL alpine:3.22 id
+</code></pre>
+<p>Lab 09 Compose ប្រើ <code>cap_drop: [ALL]</code> និង <code>no-new-privileges:true</code> ដើម្បីឱ្យ process មិនអាចយក privilege បន្ថែមក្រោយមក។</p>
+<h3>7. ធ្វើបច្ចុប្បន្នភាព Engine ឱ្យទាន់</h3>
+<p>Daemon និង <code>runc</code> ជាផ្នែកនៃព្រំដែនសុវត្ថិភាព។ Engine ចាស់អាចទុក kernel ឬ runtime bugs ដែលគេស្គាល់ ទោះ image របស់អ្នកស្អាត។</p>
+<h3>8. ចាត់ Docker socket ដូច root</h3>
+<p>ការ mount <code>/var/run/docker.sock</code> ចូល container ឱ្យ container នោះនិយាយជាមួយ Engine។ នេះស្ទើរតែដូចឱ្យវា root លើ host៖ វាអាចចាប់ផ្តើម privileged containers, mount host paths និងអាន containers ផ្សេង។ កុំ mount socket ចូល app container «ដើម្បីងាយ»។</p>
+<h3>ពិនិត្យខ្លួនឯង</h3>
+<ol>
+<li>ហេតុអ្វី <code>USER node</code> ជាទម្លាប់សុវត្ថិភាព មិនមែនតែជម្រើសរចនាប័ទ្ម?</li>
+<li>Tag និង digest ខុសគ្នាយ៉ាងណា ពេលអ្នកផ្សាយ build <code>alpine:3.22</code> ឡើងវិញ?</li>
+<li>ហេតុអ្វីការ mount <code>docker.sock</code> ចូល app container មានគ្រោះថ្នាក់?</li>
 </ol>
 <hr>
 

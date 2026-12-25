@@ -53,8 +53,63 @@
 <p><strong>ថ្នាក់ខ្ពស់។</strong> ទម្លាប់ Compose បែប production — healthcheck, limit និង runtime ដែលរឹត។</p>
 <h2>គោលដៅ</h2>
 <p>រត់ API ជាមួយ healthcheck, <code>init</code>, restart policy, rootfs អានបានតែ, capability ដែលដកចេញ, ការបង្វិល log និង resource limit។ Port ដែលផ្សាយត្រូវ bind តែ localhost។</p>
+<p>ផ្គូផ្គង handbook <strong>ជំពូក 13</strong>។ អាន <code>compose.yaml</code> មុន ដើម្បីឱ្យ key នីមួយៗមានការងារ មុនអ្នក <code>up</code>។</p>
 <p><strong>ជំនួយស្រេចចិត្ត៖</strong> <code>./run.sh</code> បើក stack, curl <code>/health</code> និងពិនិត្យ memory limit 256MiB។ ចូលចិត្តវាយពាក្យបញ្ជាពី README ដោយខ្លួនឯងលើកដំបូង។</p>
 <h2>ជំហាន</h2>
+<h3>1. អាន <code>compose.yaml</code> ធៀបជំពូក 13</h3>
+<p>បើក <code>labs/09-production/compose.yaml</code> ហើយផ្គូទម្លាប់នីមួយៗ៖</p>
+<table>
+<thead>
+<tr>
+<th>ទម្លាប់ជំពូក 13</th>
+<th>Compose key ក្នុង lab នេះ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pin ឈ្មោះ image ក្នុងម៉ាស៊ីនបន្ទាប់ពី build</td>
+<td><code>image: rean-prod-api:1.0</code> (បូក <code>FROM</code> ដែល pin digest ក្នុង Dockerfile)</td>
+</tr>
+<tr>
+<td>Restart policy</td>
+<td><code>restart: unless-stopped</code></td>
+</tr>
+<tr>
+<td>Init / PID 1</td>
+<td><code>init: true</code></td>
+</tr>
+<tr>
+<td>Root filesystem អានបានតែ</td>
+<td><code>read_only: true</code> + <code>tmpfs: /tmp</code></td>
+</tr>
+<tr>
+<td>ដក capabilities</td>
+<td><code>cap_drop: [ALL]</code> + <code>no-new-privileges:true</code></td>
+</tr>
+<tr>
+<td>កំណត់ json-file logs</td>
+<td><code>logging.options.max-size</code> / <code>max-file</code></td>
+</tr>
+<tr>
+<td>Healthcheck</td>
+<td><code>healthcheck.test</code> ប្រើ <code>node</code> + <code>fetch</code> (Alpine ជារឿយៗគ្មាន <code>wget</code>/<code>curl</code>)</td>
+</tr>
+<tr>
+<td>Resource limits</td>
+<td><code>deploy.resources.limits</code> (memory <code>256M</code>, CPU <code>0.50</code>)</td>
+</tr>
+<tr>
+<td>ផ្សាយ localhost</td>
+<td><code>127.0.0.1:3000:3000</code></td>
+</tr>
+</tbody></table>
+<p>បើក <code>Dockerfile</code> ផង៖ <code>USER node</code>, <code>FROM</code> ដែល pin digest និងការលុប <code>npm</code> / <code>corepack</code> បន្ទាប់ពី <code>npm ci</code>។</p>
+<aside class="md-callout md-callout-hint" role="note">
+<div class="md-callout-body">
+<p class="md-callout-title">គន្លឹះ</p>
+<p><code>read_only: true</code> ធ្វើឱ្យ root filesystem របស់ container អានបានតែ។ API នៅត្រូវការ <code>/tmp</code> ដែលសរសេរបាន ហេតុនេះឯកសារនេះ mount <code>tmpfs</code>។</p>
+</div>
+</aside>
+<h3>2. បើក stack</h3>
 <pre><code class="language-bash">cd labs/09-production
 
 docker compose up --build -d
@@ -68,12 +123,15 @@ docker inspect --format=&#39;{{json .State.Health}}&#39; &quot;$(docker compose 
 docker inspect --format=&#39;Memory={{.HostConfig.Memory}} NanoCPUs={{.HostConfig.NanoCpus}}&#39; \
   &quot;$(docker compose ps -q api)&quot;
 
+docker inspect --format=&#39;ReadonlyRootfs={{.HostConfig.ReadonlyRootfs}} CapDrop={{json .HostConfig.CapDrop}}&#39; \
+  &quot;$(docker compose ps -q api)&quot;
+
 docker compose down
 </code></pre>
 <details class="md-callout md-callout-expected">
 <summary class="md-callout-title">លទ្ធផលដែលរំពឹងទុក</summary>
 <div class="md-callout-body">
-<p><code>docker compose ps</code> បង្ហាញ API ថា healthy, <code>/health</code> OK ហើយ <code>HostConfig.Memory</code> បង្ហាញ <code>268435456</code> (256MiB)។</p>
+<p><code>docker compose ps</code> បង្ហាញ API ថា healthy, <code>/health</code> OK, <code>HostConfig.Memory</code> បង្ហាញ <code>268435456</code> (256MiB), <code>ReadonlyRootfs=true</code> ហើយ <code>CapDrop</code> មាន <code>ALL</code>។</p>
 </div>
 </details>
 <aside class="md-callout md-callout-hint" role="note">
@@ -97,8 +155,10 @@ docker compose down
 </ul>
 <h2>លក្ខខណ្ឌជោគជ័យ</h2>
 <ul>
+<li><input disabled="" type="checkbox"> អ្នកបានផ្គូទម្លាប់ជំពូក 13 យ៉ាងហោចណាស់ 5 ទៅ keys ក្នុង <code>compose.yaml</code></li>
 <li><input disabled="" type="checkbox"> Container រាយការណ៍ healthy</li>
 <li><input disabled="" type="checkbox"> <code>HostConfig.Memory</code> គឺ <code>268435456</code> (limit 256MiB ត្រូវអនុវត្ត)</li>
+<li><input disabled="" type="checkbox"> <code>ReadonlyRootfs</code> គឺ <code>true</code> ហើយ <code>CapDrop</code> មាន <code>ALL</code></li>
 <li><input disabled="" type="checkbox"> អ្នកអាចរាយទម្លាប់ production យ៉ាងហោចណាស់ 5 ពីជំពូក 13 ក្នុងមគ្គុទ្ទេសក៍</li>
 </ul>
 <h2>បន្ទាប់</h2>

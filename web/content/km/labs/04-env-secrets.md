@@ -30,7 +30,7 @@ docker run --rm --env-file .env alpine:3.22 \
 
 > **លទ្ធផលដែលរំពឹងទុក:** `GREETING` និង `DB_PASSWORD` បង្ហាញតម្លៃពី `.env` របស់អ្នក។ បើមិនបានកែ នោះជា default ពី `.env.example`។
 
-### 2. Compose `env_file`
+### 2. Compose `env_file` (ឯកសារ env)
 
 ```bash
 docker compose run --rm demo

@@ -101,6 +101,13 @@ docker volume inspect rean-pgdata
 </ul>
 <h3>ប្រយ័ត្នសិទ្ធិ</h3>
 <p>Bind mounts ទទួលបញ្ហា UID/GID របស់ host។ ចូលចិត្តផ្គូ user ក្នុង Dockerfile (<code>USER</code>) ឬកែម្ចាស់ឯកសារដោយប្រុងប្រយ័ត្ន។</p>
+<p>Writable layer របស់ container ល្អសម្រាប់ឯកសារបណ្តោះអាសន្ន។ វាមិនមែនកន្លែងត្រឹមត្រូវសម្រាប់ឯកសារ database៖ <code>docker rm</code> លុប layer នោះ។ Named volumes នៅរស់បន្ទាប់ពី recreate (Lab 07)។</p>
+<h3>ពិនិត្យខ្លួនឯង</h3>
+<ol>
+<li>ហេតុអ្វី writable layer របស់ container មិនមែនកន្លែងត្រឹមត្រូវសម្រាប់ទិន្នន័យ Postgres?</li>
+<li>សម្រាប់ឯកសារ database ក្នុង production តើអ្នកចង់បាន named volume ឬ bind mount?</li>
+<li><code>docker volume rm</code> លុបអ្វី?</li>
+</ol>
 <hr>
 
       </div>

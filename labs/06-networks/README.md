@@ -59,6 +59,9 @@ docker rm -f lab06-redis && docker network rm lab06-net
 ## Success criteria
 
 - [ ] `PONG` when on the same network
+- [ ] The ping without `--network lab06-net` failed (name did not resolve)
+- [ ] The `--network-alias cache` experiment returned `PONG`
+- [ ] Leftover `lab06-redis` / `lab06-net` are removed
 - [ ] You can explain why host `localhost` is wrong for sibling containers
 
 ## Next

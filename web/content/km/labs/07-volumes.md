@@ -78,6 +78,8 @@ docker run --rm -v /tmp/lab07-bind:/data alpine:3.22 cat /data/note.txt
 ## លក្ខខណ្ឌជោគជ័យ
 
 - [ ] ទិន្នន័យនៅរស់បន្ទាប់ពីបង្កើត container ឡើងវិញ
+- [ ] ការប្រៀបធៀប bind mount បង្ហាញ `hello` ពីឯកសារលើ host
+- [ ] បន្ទាប់ពី `docker rm -f` named volume នៅតែមាន រហូត `docker volume rm`
 - [ ] អ្នកដឹងពេលណាប្រើ volume ធៀប bind mount
 
 ## បន្ទាប់

@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#f2f6fa" />
     <link rel="manifest" href="./site.webmanifest" />
     <title>Networks — how containers talk — rean-docker</title>
-    <meta name="description" content="By default, containers on the same user-defined bridge network can reach each other by container name (DNS)." />
+    <meta name="description" content="Each container has its own network namespace (Chapter 2). That is why localhost inside a container is that container, not your laptop and not a sibling…" />
     <link rel="canonical" href="https://bunsalcoder.github.io/rean-docker/learn/9.html" />
     <link rel="alternate" hreflang="en" href="https://bunsalcoder.github.io/rean-docker/learn/9.html" />
     <link rel="alternate" hreflang="km" href="https://bunsalcoder.github.io/rean-docker/learn/9.km.html" />
@@ -17,12 +17,12 @@
     <meta property="og:site_name" content="rean-docker" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="Networks — how containers talk — rean-docker" />
-    <meta property="og:description" content="By default, containers on the same user-defined bridge network can reach each other by container name (DNS)." />
+    <meta property="og:description" content="Each container has its own network namespace (Chapter 2). That is why localhost inside a container is that container, not your laptop and not a sibling…" />
     <meta property="og:url" content="https://bunsalcoder.github.io/rean-docker/learn/9.html" />
     <meta property="og:image" content="https://bunsalcoder.github.io/rean-docker/assets/img/hero-harbor.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Networks — how containers talk — rean-docker" />
-    <meta name="twitter:description" content="By default, containers on the same user-defined bridge network can reach each other by container name (DNS)." />
+    <meta name="twitter:description" content="Each container has its own network namespace (Chapter 2). That is why localhost inside a container is that container, not your laptop and not a sibling…" />
     <meta name="twitter:image" content="https://bunsalcoder.github.io/rean-docker/assets/img/hero-harbor.jpg" />
     <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="./assets/img/favicon.ico" sizes="any" />
@@ -50,7 +50,8 @@
       <p class="static-reader-hint">Checklists and progress sync in the interactive reader (and on this page when JavaScript is on).</p>
       <div class="md-body" data-checklist-scope="learn:9">
 <h3>Lab: <code>labs/06-networks</code></h3>
-<p>By default, containers on the same user-defined bridge network can reach each other <strong>by container name</strong> (DNS).</p>
+<p>Each container has its own network namespace (Chapter 2). That is why <code>localhost</code> inside a container is <strong>that container</strong>, not your laptop and not a sibling container.</p>
+<p>On the default <code>bridge</code> network, containers can often reach each other by IP, but <strong>not</strong> by container name. Create a <strong>user-defined</strong> bridge when you want Docker’s DNS. Containers on the same user-defined bridge can then reach each other <strong>by container name</strong>.</p>
 <pre><code class="language-bash">docker network create rean-net
 
 docker run -d --name rean-redis --network rean-net redis:7-alpine
@@ -59,11 +60,13 @@ docker run --rm --network rean-net redis:7-alpine \
   redis-cli -h rean-redis ping
 # → PONG
 </code></pre>
+<p>The same ping <strong>without</strong> <code>--network rean-net</code> fails: the client is on the default bridge, so the name <code>rean-redis</code> does not resolve. Lab 06 makes you run both sides of that contrast.</p>
 <p>Hostnames:</p>
 <ul>
 <li>From another container on <code>rean-net</code>: <code>rean-redis</code></li>
 <li>From your host machine: usually via published ports (<code>localhost:6379</code>), not the internal name</li>
 </ul>
+<p>Compose (Chapter 11) creates a user-defined network for the project automatically. Service names (<code>db</code>, <code>redis</code>, <code>api</code>) become DNS names on that network. That is why Lab 05 used <code>db</code> as the Postgres host, not <code>localhost</code>.</p>
 <h3>Network types (simplified)</h3>
 <table>
 <thead>
@@ -89,9 +92,17 @@ docker run --rm --network rean-net redis:7-alpine \
 <td>Multi-host (Swarm)</td>
 </tr>
 </tbody></table>
+<p>Stay on user-defined <code>bridge</code> networks for this course. <code>host</code> skips isolation. <code>overlay</code> belongs to multi-node clusters.</p>
 <h3>Port publishing again</h3>
 <p><code>-p HOST:CONTAINER</code> only affects access <strong>from the host / outside</strong>. Containers on the same Docker network talk on the <em>container</em> port without <code>-p</code>.</p>
 <p>Example: app connects to <code>postgres:5432</code> internally; you only publish <code>5432</code> if you want host tools (psql GUI) to connect.</p>
+<p>Publishing <code>5432:5432</code> does <strong>not</strong> change how the API finds Postgres. The API still uses <code>db:5432</code> on the Compose network.</p>
+<h3>Check yourself</h3>
+<ol>
+<li>Inside a container, what does <code>localhost</code> refer to?</li>
+<li>Why does a sibling container fail to reach Redis by name on the default bridge?</li>
+<li>When do you need <code>-p</code>, and when is the Compose service name enough?</li>
+</ol>
 <hr>
 
       </div>

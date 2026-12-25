@@ -51,22 +51,40 @@
       <div class="md-body" data-checklist-scope="learn:15">
 <h3>Lab: <code>labs/11-security</code></h3>
 <p>Compare <code>whoami</code> on a non-root image vs Alpine, build with BuildKit <code>--secret</code> (nothing in <code>docker history</code>), and optionally scan with Trivy. Lab 04 already showed the leaky <code>ENV</code> anti-pattern.</p>
-<ol>
-<li><strong>Don’t run as root</strong> in production containers when avoidable.</li>
-<li><strong>Scan images</strong> for CVEs (<code>docker scout</code>, Trivy, Grype).</li>
-<li><strong>Minimal base images</strong> + multi-stage.</li>
-<li><strong>Never commit secrets</strong>; never <code>ENV PASSWORD=...</code> with real secrets in Dockerfile.</li>
-<li><strong>Pin digests</strong> for critical supply-chain control:</li>
-</ol>
+<p>Containers share the host kernel (Chapter 2). Hardening is how you shrink what a compromised process can do. Lab 11 is the hands-on pass; this chapter is the why behind each habit.</p>
+<h3>1. Do not run as root when you can avoid it</h3>
+<p>Root inside a container is still root for that process. If the app is compromised, a root process has a shorter path to damaging the container filesystem and, with extra privileges, the host.</p>
+<p>Lab 03 already ends with <code>USER node</code>. Lab 11 asks you to compare <code>whoami</code> on that image vs Alpine (which stays root). Prefer a non-root <code>USER</code> in production images (Lab 09).</p>
+<h3>2. Scan images before you promote them</h3>
+<pre><code class="language-bash">docker run --rm aquasec/trivy:0.63.0 image alpine:3.22
+</code></pre>
+<p>Read the report. LOW findings are common. Unfixed CRITICAL findings in images you ship are the ones this repo’s CI fails on (Labs 05, 08 slim, 09, 12, and 13). Early teaching images (Lab 03, Lab 08 fat) are built in CI but not CRITICAL-gated — a green pipeline does not mean every Dockerfile is production-clean.</p>
+<h3>3. Start from a smaller base, then multi-stage</h3>
+<p>A fat image ships compilers and package managers the running app never needs. Each extra package is more CVE surface. Chapter 12 / Lab 08 keep the compiler in a build stage and copy only the runtime artifacts forward.</p>
+<h3>4. Keep secrets out of git and out of layers</h3>
+<p>Never commit real secrets. Never <code>ENV PASSWORD=...</code> with a real secret in a Dockerfile. Lab 04 showed that leak in <code>docker history</code>. Lab 11 shows the BuildKit <code>--secret</code> mount, which is available for one <code>RUN</code> and does not stay in a layer.</p>
+<h3>5. Pin digests when the exact bits matter</h3>
+<p>A tag moves. A digest (<code>image@sha256:…</code>) is the content you actually pulled.</p>
 <pre><code class="language-bash">docker image inspect alpine:3.22 --format &#39;{{index .RepoDigests 0}}&#39;
 # Labs 05/08(slim)/09/12/13 pin FROM node:22-alpine@sha256:…; Lab 13 Compose pins Postgres/Redis too.
 </code></pre>
 <pre><code class="language-bash">docker pull nginx@sha256:...
 </code></pre>
-<ol start="6">
-<li><strong>Drop capabilities</strong> / use security options when needed (<code>--cap-drop ALL</code>).</li>
-<li><strong>Keep Engine updated</strong>.</li>
-<li><strong>Treat the Docker socket as root</strong> — mounting <code>/var/run/docker.sock</code> into a container is nearly equivalent to giving that container root on the host.</li>
+<p>Early labs use series tags so the files stay readable. Production-minded labs pin Node by digest. Refresh those pins when the publisher ships a security rebuild (Dependabot / <code>make refresh-digests</code> in this repo).</p>
+<h3>6. Drop capabilities and block privilege gain</h3>
+<p>Linux <strong>capabilities</strong> are slices of root power (<code>NET_BIND_SERVICE</code>, <code>SYS_ADMIN</code>, …). Drop what the app does not need:</p>
+<pre><code class="language-bash">docker run --rm --cap-drop ALL alpine:3.22 id
+</code></pre>
+<p>Lab 09 Compose uses <code>cap_drop: [ALL]</code> and <code>no-new-privileges:true</code> so the process cannot pick up extra privileges later.</p>
+<h3>7. Keep Engine updated</h3>
+<p>The daemon and <code>runc</code> are part of the security boundary. An outdated Engine can leave known kernel or runtime bugs unpatched even if your image is clean.</p>
+<h3>8. Treat the Docker socket as root</h3>
+<p>Mounting <code>/var/run/docker.sock</code> into a container lets that container talk to the Engine. That is nearly equivalent to giving it root on the host: it can start privileged containers, mount host paths, and read other containers. Do not mount the socket into an app container “for convenience.”</p>
+<h3>Check yourself</h3>
+<ol>
+<li>Why is <code>USER node</code> a security habit, not only a style choice?</li>
+<li>What is the difference between a tag and a digest when a publisher rebuilds <code>alpine:3.22</code>?</li>
+<li>Why is mounting <code>docker.sock</code> into an app container dangerous?</li>
 </ol>
 <hr>
 

@@ -10,8 +10,9 @@
 
 1. Read each chapter in order (they build on each other).
 2. Type the commands yourself — do not only read them.
-3. After each beginner/intermediate chapter, complete the matching lab under `labs/`.
-4. Keep a terminal open in this project root (wherever you cloned or downloaded the repo):
+3. After each chapter, answer **Check yourself** before you open the matching lab.
+4. After each beginner/intermediate chapter, complete the matching lab under `labs/`.
+5. Keep a terminal open in this project root (wherever you cloned or downloaded the repo):
 
 ```bash
 cd path/to/rean-docker
@@ -112,6 +113,13 @@ Next, **Chapter 2** explains containerization in plain language (beginner founda
 - Magically “secure by default” (you still harden images and configs)
 - The same thing as Kubernetes (K8s *orchestrates* containers at scale; Docker *runs* them)
 
+### Check yourself
+
+1. What does “it works on my machine” usually mean in this chapter?
+2. How is a container different from a virtual machine?
+3. Is Docker the same thing as Kubernetes?
+
+
 ---
 
 ## 2. Containerization foundations
@@ -167,7 +175,7 @@ Think of three layers of “how do I run software?”:
 
 You can containerize without Docker (Podman, containerd, nerdctl, etc.). You usually learn Docker first because the workflow is clear and the ecosystem is huge.
 
-```
+```text
   Concept: containerization
        │
        ▼
@@ -224,7 +232,7 @@ Without cgroups, one runaway container could starve the host. With them, you can
 
 Images are stacked **layers** (read-only). When a container runs, Docker adds a thin **writable layer** on top:
 
-```
+```text
 [ writable container layer ]  ← changes while running (unless volumes)
 [ image layer: your app ]
 [ image layer: npm deps ]
@@ -247,7 +255,7 @@ Containers **share the host kernel**. That means:
 
 ### Detailed model: image vs container (lifecycle)
 
-```
+```text
 Build time                         Run time
 ─────────                          ────────
 Dockerfile  ──build──►  Image  ──run──►  Container (running)
@@ -271,7 +279,7 @@ One image → many containers (like one class → many objects).
 
 You type `docker …`. Roughly:
 
-```
+```text
 docker CLI  →  dockerd (Docker daemon)  →  containerd  →  runc  →  Linux namespaces/cgroups
 ```
 
@@ -456,11 +464,18 @@ Usually **not**:
 
 **Takeaway:** Containerization = **package + isolate + limit + ship** on a shared kernel. Docker is how you will practice that for the rest of `rean-docker`.
 
+### Check yourself
+
+1. In one sentence, what does containerization package and isolate?
+2. Why are containers lighter than VMs?
+3. After Lab 01, which isolation types did you observe (process, files, network, memory)?
+
+
 ---
 
 ## 3. Core mental model
 
-Memorize these four words:
+Memorize these four words, then keep them distinct while you type commands. Most later mistakes come from mixing them up: treating a container as if it were the image, or treating `localhost` as if every process shared one network.
 
 ### Image
 
@@ -468,21 +483,27 @@ A **read-only template** — like a class or a snapshot of a filesystem + metada
 
 Examples: `nginx:1.28-alpine`, `postgres:16`, `node:22-alpine`.
 
+An image does not “run.” It sits on disk until `docker run` or Compose `up` creates a container from it. Deleting a container does **not** delete the image.
+
 ### Container
 
 A **running (or stopped) instance** of an image — like an object created from a class.
 
-You can start many containers from one image.
+You can start many containers from one image. Each container gets a thin **writable layer**. Files you create inside that layer disappear when you `docker rm` the container, unless you mounted a volume (Chapter 8).
+
+A stopped container still exists (`docker ps -a`) until you remove it. Stop is not the same as delete.
 
 ### Dockerfile
 
 A **recipe** (text file) that tells Docker how to build an image, line by line.
 
+You do not need a Dockerfile to *run* someone else’s image (`nginx`, `redis`, `postgres`). You write a Dockerfile when you want *your* app packaged the same way on a laptop, in CI, and on a server.
+
 ### Registry
 
 A **storage/server for images**. Public default: [Docker Hub](https://hub.docker.com). Private options: GHCR, ECR, GCR, Harbor, etc.
 
-```
+```text
 Dockerfile  →  docker build  →  Image  →  docker run  →  Container
                                     ↓
                               docker push/pull
@@ -490,9 +511,30 @@ Dockerfile  →  docker build  →  Image  →  docker run  →  Container
                                 Registry
 ```
 
+`docker pull` copies an image from a registry onto your machine. `docker push` uploads an image you built. Registries store images, not running processes.
+
 ### Layers
 
 Images are stacks of **layers**. Each Dockerfile instruction often creates a layer. Unchanged layers are **cached**, so rebuilds are fast when you order instructions wisely.
+
+Put rarely changing, expensive steps early (`COPY package.json` then `npm ci`) and frequently changing source late (`COPY . .`). Chapter 7 shows that cache-friendly order.
+
+### How the four words connect
+
+| You want to… | You use |
+|--------------|---------|
+| Package your app | Dockerfile + `docker build` |
+| Start a process from an image | `docker run` or Compose |
+| Share that image | Registry `push` / `pull` |
+| Keep files after `docker rm` | A volume (Chapter 8), not the container writable layer |
+
+### Check yourself
+
+1. After `docker rm`, is the image gone too?
+2. Why can two containers start from one `nginx:1.28-alpine` image?
+3. What does a registry store: running processes, or images?
+
+Chapter 4 installs Docker. Labs start after the engine works: Lab 01 with Chapter 2, then Lab 02 with Chapter 5.
 
 ---
 
@@ -700,6 +742,13 @@ sudo systemctl status docker
 
 On Windows and macOS with Docker Desktop, the daemon runs inside Desktop’s Linux VM — keep the Desktop app running while you work.
 
+### Check yourself
+
+1. Which command proves the Compose plugin is available?
+2. On Windows, why does this guide prefer WSL 2?
+3. What should `docker run --rm hello-world` print if the install works?
+
+
 ---
 
 ## 5. Your first containers
@@ -783,9 +832,30 @@ docker system prune -a
 3. `docker exec` into it and list `/usr/share/nginx/html`.
 4. Stop and remove the container.
 
+### Check yourself
+
+1. What does `-p 8080:80` map?
+2. After you `exit` an interactive container, is that container deleted?
+3. What is the difference between `docker stop` and `docker rm`?
+
+
 ---
 
 ## 6. Images deeply explained
+
+Chapter 5 ran containers. This chapter is about the **image** those containers start from: how to list it, what a tag really means, and why two names can point at the same bits.
+
+There is no separate lab here. Practice the inspect commands below, then Chapter 7 / Lab 03 write a Dockerfile that *creates* an image.
+
+### What an image actually is
+
+An image is a read-only stack of filesystem layers plus a small config (default command, env, exposed ports, user). When you `docker run nginx:1.28-alpine`, Docker:
+
+1. Finds that image locally, or pulls it from a registry.
+2. Creates a writable container layer on top.
+3. Starts the image’s default command (unless you override it).
+
+You can `docker pull` an image and never run it. You can also run an image you built yourself (Chapter 7).
 
 ### List and inspect
 
@@ -799,7 +869,9 @@ docker image inspect redis:7-alpine
 docker history redis:7-alpine
 ```
 
-`history` shows layers and approximate sizes — gold for understanding bloat.
+`history` shows layers and approximate sizes — gold for understanding bloat. If a layer is hundreds of megabytes, look at what that Dockerfile step installed.
+
+`inspect` prints JSON: architecture, env, command, and the image ID. You do not need to memorize the JSON. You do need the habit of inspecting before you guess.
 
 ### Tags
 
@@ -810,10 +882,14 @@ docker history redis:7-alpine
 
 Special tag: `latest` — **do not rely on it in production**. Prefer explicit versions: `nginx:1.28-alpine`. Labs in this repo pin that kind of tag for commands you run. `nginx:alpine` is still a real tag; it just moves when the publisher republishes it.
 
+A tag is a movable label. Today `redis:7-alpine` may point at one digest; next week the same tag can point at a rebuilt image. Chapter 15 shows digest pins when you need the exact bits.
+
 ### Official vs custom images
 
 - **Official images** on Docker Hub are curated (postgres, redis, python…).
 - **Your images** are built from Dockerfiles and pushed to a registry.
+
+Pull official images for databases and proxies. Build a custom image for your application code.
 
 ### Image IDs vs names
 
@@ -823,6 +899,14 @@ Images have a content digest / ID. Names are human labels pointing at IDs. Retag
 docker tag nginx:1.28-alpine my-nginx:dev
 docker images | grep nginx
 ```
+
+After that, `nginx:1.28-alpine` and `my-nginx:dev` are two names for the **same** image ID. `docker rmi my-nginx:dev` removes that name. The other name still works until you remove the last reference.
+
+### Check yourself
+
+1. What is the difference between `docker pull` and `docker run`?
+2. Why is `nginx:latest` a weak production pin?
+3. After `docker tag nginx:1.28-alpine my-nginx:dev`, did Docker copy the layers?
 
 ---
 
@@ -944,6 +1028,13 @@ COPY . .
 
 Rule: **put rarely changing, expensive steps early; put frequently changing source late.**
 
+### Check yourself
+
+1. Why copy `package.json` before `COPY . .`?
+2. What does `.dockerignore` keep out of the build context?
+3. In one sentence, how do `CMD` and `ENTRYPOINT` differ?
+
+
 ---
 
 ## 8. Volumes — keep data alive
@@ -998,13 +1089,24 @@ docker run --rm -v "$PWD":/app -w /app node:22-alpine node -e "console.log('hi f
 
 Bind mounts inherit host UID/GID issues. Prefer matching user in Dockerfile (`USER`) or fix ownership carefully.
 
+The container writable layer is fine for scratch files. It is the wrong place for database files: `docker rm` deletes that layer. Named volumes survive recreate (Lab 07).
+
+### Check yourself
+
+1. Why is the container writable layer the wrong place for Postgres data?
+2. For production database files, do you want a named volume or a bind mount?
+3. What does `docker volume rm` delete?
+
+
 ---
 
 ## 9. Networks — how containers talk
 
 ### Lab: `labs/06-networks`
 
-By default, containers on the same user-defined bridge network can reach each other **by container name** (DNS).
+Each container has its own network namespace (Chapter 2). That is why `localhost` inside a container is **that container**, not your laptop and not a sibling container.
+
+On the default `bridge` network, containers can often reach each other by IP, but **not** by container name. Create a **user-defined** bridge when you want Docker’s DNS. Containers on the same user-defined bridge can then reach each other **by container name**.
 
 ```bash
 docker network create rean-net
@@ -1016,10 +1118,14 @@ docker run --rm --network rean-net redis:7-alpine \
 # → PONG
 ```
 
+The same ping **without** `--network rean-net` fails: the client is on the default bridge, so the name `rean-redis` does not resolve. Lab 06 makes you run both sides of that contrast.
+
 Hostnames:
 
 - From another container on `rean-net`: `rean-redis`
 - From your host machine: usually via published ports (`localhost:6379`), not the internal name
+
+Compose (Chapter 11) creates a user-defined network for the project automatically. Service names (`db`, `redis`, `api`) become DNS names on that network. That is why Lab 05 used `db` as the Postgres host, not `localhost`.
 
 ### Network types (simplified)
 
@@ -1030,11 +1136,21 @@ Hostnames:
 | `none` | No networking |
 | `overlay` | Multi-host (Swarm) |
 
+Stay on user-defined `bridge` networks for this course. `host` skips isolation. `overlay` belongs to multi-node clusters.
+
 ### Port publishing again
 
 `-p HOST:CONTAINER` only affects access **from the host / outside**. Containers on the same Docker network talk on the *container* port without `-p`.
 
 Example: app connects to `postgres:5432` internally; you only publish `5432` if you want host tools (psql GUI) to connect.
+
+Publishing `5432:5432` does **not** change how the API finds Postgres. The API still uses `db:5432` on the Compose network.
+
+### Check yourself
+
+1. Inside a container, what does `localhost` refer to?
+2. Why does a sibling container fail to reach Redis by name on the default bridge?
+3. When do you need `-p`, and when is the Compose service name enough?
 
 ---
 
@@ -1044,6 +1160,8 @@ Example: app connects to `postgres:5432` internally; you only publish `5432` if 
 
 Do this after Lab 03 (you already write Dockerfiles) and before Lab 05. You will pass config at **runtime**, then watch a password baked into an image show up in `docker history`.
 
+The same image should run in development, CI, and production. What changes is **config**: ports, log level, database host, passwords. Bake the app. Inject the config when the container starts.
+
 ### Pass env vars
 
 ```bash
@@ -1052,17 +1170,35 @@ docker run --rm -e GREETING=Hello alpine printenv GREETING
 docker run --rm --env-file .env alpine printenv
 ```
 
+`-e` sets one variable. `--env-file` loads many from a file on the host. Neither command copies that file into the image.
+
+Compose uses the same idea with `environment:` and `env_file:` (Labs 04 and 05). Lab 05 builds `DATABASE_URL` from those values.
+
 ### Inside Dockerfile
 
 ```dockerfile
 ENV NODE_ENV=production
 ```
 
+`ENV` in a Dockerfile becomes part of the image. That is fine for non-secret defaults (`NODE_ENV`, `PORT`). It is **not** fine for passwords: anyone with the image can read them in `docker history` or `inspect`. Lab 04 builds a leaky image so you can see that leak.
+
+Deleting the `ENV PASSWORD=...` line later does **not** erase older layers. You must rebuild a new image that never contained the secret.
+
+### Config vs secrets
+
+| Kind | Examples | Where it belongs |
+|------|----------|------------------|
+| Config | `NODE_ENV`, `PORT`, feature flags | Image `ENV`, Compose `environment`, or runtime `-e` |
+| Secret | DB password, API token | Host `.env`, Compose env at runtime, a vault — never a layer |
+
+`ENV NODE_ENV=production` is config. `ENV DB_PASSWORD=super-secret` is a leak.
+
 ### Rules of thumb
 
 1. **Config** (non-secret): env vars, Compose `environment`, config files.
 2. **Secrets** (passwords, API keys): never bake into image layers; use env at runtime, Docker secrets, or a vault — and keep `.env` out of git.
 3. Prefer **12-factor** style: same image, different env per environment (dev/stage/prod).
+4. Do not commit `.env`. Commit `.env.example` with dummy values so a teammate knows which keys exist.
 
 ### Example `.env` (do not commit secrets)
 
@@ -1073,6 +1209,14 @@ POSTGRES_DB=rean
 ```
 
 Add `.env` to `.gitignore`.
+
+Lab 11 later shows BuildKit `--secret` for build-time credentials that must not land in `docker history`. Runtime passwords still belong in env or a secret store, not in the image.
+
+### Check yourself
+
+1. Why is `ENV NODE_ENV=production` acceptable, while `ENV DB_PASSWORD=...` is not?
+2. Does `--env-file .env` copy `.env` into the image?
+3. If a secret was baked into an old layer, does deleting the Dockerfile line remove it from that image?
 
 ---
 
@@ -1180,6 +1324,13 @@ services:
 docker compose --profile tools up -d
 ```
 
+### Check yourself
+
+1. Why use Compose instead of a long list of `docker run` commands?
+2. In Lab 05, which hostname does the API use to reach Postgres?
+3. Does `depends_on` wait until the database is ready to accept connections?
+
+
 ---
 
 ## 12. Multi-stage builds & image size
@@ -1241,6 +1392,13 @@ docker images rean-hello
 docker history rean-hello:1.0
 dive rean-hello:1.0   # if you install dive — visual layer explorer
 ```
+
+### Check yourself
+
+1. Why is a multi-stage image usually smaller than a fat image?
+2. What should the runtime stage copy from the build stage?
+3. Name one tradeoff of Alpine vs distroless.
+
 
 ---
 
@@ -1324,6 +1482,13 @@ logging:
 | `on-failure` | Restart on non-zero exit |
 | `unless-stopped` | Always, except if you manually stopped it |
 
+### Check yourself
+
+1. Why publish `127.0.0.1:3000` instead of `0.0.0.0:3000` when a proxy will sit in front?
+2. What does a healthcheck change in `docker compose ps`?
+3. Why cap json-file logs with `max-size`?
+
+
 ---
 
 ## 14. Debugging & troubleshooting
@@ -1386,6 +1551,13 @@ depends_on:
     condition: service_healthy
 ```
 
+### Check yourself
+
+1. Which three commands do you run first when a container will not stay up?
+2. Why is `localhost` the wrong database host from inside an API container?
+3. What does `depends_on: condition: service_healthy` wait for?
+
+
 ---
 
 ## 15. Security essentials
@@ -1394,11 +1566,33 @@ depends_on:
 
 Compare `whoami` on a non-root image vs Alpine, build with BuildKit `--secret` (nothing in `docker history`), and optionally scan with Trivy. Lab 04 already showed the leaky `ENV` anti-pattern.
 
-1. **Don’t run as root** in production containers when avoidable.
-2. **Scan images** for CVEs (`docker scout`, Trivy, Grype).
-3. **Minimal base images** + multi-stage.
-4. **Never commit secrets**; never `ENV PASSWORD=...` with real secrets in Dockerfile.
-5. **Pin digests** for critical supply-chain control:
+Containers share the host kernel (Chapter 2). Hardening is how you shrink what a compromised process can do. Lab 11 is the hands-on pass; this chapter is the why behind each habit.
+
+### 1. Do not run as root when you can avoid it
+
+Root inside a container is still root for that process. If the app is compromised, a root process has a shorter path to damaging the container filesystem and, with extra privileges, the host.
+
+Lab 03 already ends with `USER node`. Lab 11 asks you to compare `whoami` on that image vs Alpine (which stays root). Prefer a non-root `USER` in production images (Lab 09).
+
+### 2. Scan images before you promote them
+
+```bash
+docker run --rm aquasec/trivy:0.63.0 image alpine:3.22
+```
+
+Read the report. LOW findings are common. Unfixed CRITICAL findings in images you ship are the ones this repo’s CI fails on (Labs 05, 08 slim, 09, 12, and 13). Early teaching images (Lab 03, Lab 08 fat) are built in CI but not CRITICAL-gated — a green pipeline does not mean every Dockerfile is production-clean.
+
+### 3. Start from a smaller base, then multi-stage
+
+A fat image ships compilers and package managers the running app never needs. Each extra package is more CVE surface. Chapter 12 / Lab 08 keep the compiler in a build stage and copy only the runtime artifacts forward.
+
+### 4. Keep secrets out of git and out of layers
+
+Never commit real secrets. Never `ENV PASSWORD=...` with a real secret in a Dockerfile. Lab 04 showed that leak in `docker history`. Lab 11 shows the BuildKit `--secret` mount, which is available for one `RUN` and does not stay in a layer.
+
+### 5. Pin digests when the exact bits matter
+
+A tag moves. A digest (`image@sha256:…`) is the content you actually pulled.
 
 ```bash
 docker image inspect alpine:3.22 --format '{{index .RepoDigests 0}}'
@@ -1409,9 +1603,31 @@ docker image inspect alpine:3.22 --format '{{index .RepoDigests 0}}'
 docker pull nginx@sha256:...
 ```
 
-6. **Drop capabilities** / use security options when needed (`--cap-drop ALL`).
-7. **Keep Engine updated**.
-8. **Treat the Docker socket as root** — mounting `/var/run/docker.sock` into a container is nearly equivalent to giving that container root on the host.
+Early labs use series tags so the files stay readable. Production-minded labs pin Node by digest. Refresh those pins when the publisher ships a security rebuild (Dependabot / `make refresh-digests` in this repo).
+
+### 6. Drop capabilities and block privilege gain
+
+Linux **capabilities** are slices of root power (`NET_BIND_SERVICE`, `SYS_ADMIN`, …). Drop what the app does not need:
+
+```bash
+docker run --rm --cap-drop ALL alpine:3.22 id
+```
+
+Lab 09 Compose uses `cap_drop: [ALL]` and `no-new-privileges:true` so the process cannot pick up extra privileges later.
+
+### 7. Keep Engine updated
+
+The daemon and `runc` are part of the security boundary. An outdated Engine can leave known kernel or runtime bugs unpatched even if your image is clean.
+
+### 8. Treat the Docker socket as root
+
+Mounting `/var/run/docker.sock` into a container lets that container talk to the Engine. That is nearly equivalent to giving it root on the host: it can start privileged containers, mount host paths, and read other containers. Do not mount the socket into an app container “for convenience.”
+
+### Check yourself
+
+1. Why is `USER node` a security habit, not only a style choice?
+2. What is the difference between a tag and a digest when a publisher rebuilds `alpine:3.22`?
+3. Why is mounting `docker.sock` into an app container dangerous?
 
 ---
 
@@ -1555,6 +1771,13 @@ docker network create --subnet=172.28.0.0/16 rean-custom
 docker run -d --network rean-custom --network-alias cache redis:7-alpine
 ```
 
+### Check yourself
+
+1. What does a BuildKit cache mount keep out of the image layers?
+2. When is Compose Watch useful, and when should production Compose omit it?
+3. What does an SBOM list?
+
+
 ---
 
 ## 17. Deploy with Docker & CI/CD
@@ -1565,7 +1788,7 @@ docker run -d --network rean-custom --network-alias cache redis:7-alpine
 
 Deployment is not one command. It is a **pipeline** of decisions:
 
-```
+```text
   Code → Build image → Test → Push to registry → Pull on server → Run (Compose) → Observe
 ```
 
@@ -1712,7 +1935,7 @@ Do this once per host:
 
 Minimal mental model for TLS:
 
-```
+```text
 Internet → :443 (Caddy/Nginx) → localhost:3000 (your container published port)
 ```
 
@@ -1911,6 +2134,13 @@ Then graduate to log shipping and uptime checks. A green CI build is not a subst
 Next: **Lab 12** makes you run the CI steps locally, then optionally push. After that, the **Capstone (Chapter 18)** can include a real CI workflow as a stretch goal — you will already know the shape.
 
 
+### Check yourself
+
+1. Why build once and promote the same digest through staging and production?
+2. Why does `compose.prod.yaml` use `image:` instead of `build:`?
+3. Where should TLS terminate in the Lab 12 layout?
+
+
 ---
 
 ## 18. Capstone project
@@ -1940,6 +2170,13 @@ Stretch goals:
 - Separate `compose.prod.yaml` with restart policies and resource limits (see Chapter 17)
 - Nginx or Caddy reverse proxy in front of the API
 - CI job from Lab 12 / Chapter 17: `docker compose config` + build + smoke + push
+
+### Check yourself
+
+1. Why is a green baseline `/health` not the Capstone finish line?
+2. Name two `CAPSTONE_OWN` changes you could make.
+3. Why validate `compose.prod.yaml` with `IMAGE_REF` set?
+
 
 ---
 
@@ -2039,6 +2276,9 @@ docker system prune
 | Term | Definition |
 |------|------------|
 | Containerization | Packaging an app with its deps into an isolated unit on a shared kernel |
+| Image | Read-only template (filesystem layers + config) used to start containers |
+| Container | Running or stopped instance of an image, with a writable layer |
+| Dockerfile | Recipe that tells Docker how to build an image |
 | OCI | Open Container Initiative — standards for images and runtimes |
 | Daemon | Background Docker engine (`dockerd`) |
 | Layer | Immutable filesystem diff in an image |
@@ -2046,6 +2286,15 @@ docker system prune
 | Digest | Immutable content hash of an image |
 | Context | Files sent to daemon during `build` |
 | Registry | Remote store for images |
+| Volume | Docker-managed storage that survives `docker rm` |
+| Bind mount | Host path mounted into a container (good for live-edit; UID pitfalls) |
+| Compose | Tool and YAML format for multi-container apps on one host |
+| Healthcheck | Probe Docker/Compose runs to decide if a container is healthy |
+| Port publishing | `-p HOST:CONTAINER` so the host (or outside) can reach a container port |
+| USER | Dockerfile instruction that sets the runtime user (prefer non-root) |
+| 12-factor | Same image, different runtime config per environment |
+| BuildKit | Modern Docker builder (cache mounts, build secrets, SBOM) |
+| SBOM | Software Bill of Materials — list of what an image contains |
 | Orchestrator | System that schedules containers across machines |
 | Namespace | Linux isolation (pid, net, mnt, …) |
 | cgroups | Linux resource limits (CPU, memory) |

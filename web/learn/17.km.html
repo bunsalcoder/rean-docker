@@ -54,7 +54,7 @@
 </blockquote>
 <h3>Lab៖ <code>labs/12-ci-cd</code></h3>
 <p>Deploy មិនមែនជាពាក្យបញ្ជាតែមួយទេ។ វាជា <strong>pipeline</strong> នៃការសម្រេចចិត្តជាជំហានៗ៖</p>
-<pre><code>  Code → Build image → Test → Push to registry → Pull on server → Run (Compose) → Observe
+<pre><code class="language-text">  Code → Build image → Test → Push to registry → Pull on server → Run (Compose) → Observe
 </code></pre>
 <p>បើជំហានណាមួយនៅធ្វើដោយដៃ ហើយគ្មានកំណត់ត្រា នោះ deploy នឹងបែកងាយ។ CI/CD យកផ្នែកដែលធ្វើដដែលៗ ទៅធ្វើស្វ័យប្រវត្តិ។</p>
 <h3>Deploy ជាមួយ Docker មានន័យដូចម្តេច</h3>
@@ -208,7 +208,7 @@ docker push &quot;$IMAGE:sha-$GIT_SHA&quot;
 <li>ណែនាំ៖ ដាក់ <strong>Caddy</strong> ឬ <strong>Nginx</strong> ជា reverse proxy សម្រាប់ TLS (<code>https://your.domain</code> → <code>127.0.0.1:3000</code>)។</li>
 </ol>
 <p>ផ្លូវខ្លីរបស់ TLS៖</p>
-<pre><code>Internet → :443 (Caddy/Nginx) → localhost:3000 (your container published port)
+<pre><code class="language-text">Internet → :443 (Caddy/Nginx) → localhost:3000 (your container published port)
 </code></pre>
 <p>អ្នកអាចផ្សាយ app តែនៅ <code>127.0.0.1:3000</code> ដើម្បីកុំឱ្យវាបើកចំហទៅអ៊ីនធឺណិត៖</p>
 <pre><code class="language-yaml">ports:
@@ -444,6 +444,12 @@ curl -fsS https://your.domain/health
 </tr>
 </tbody></table>
 <p>បន្ទាប់៖ <strong>Lab 12</strong> ឱ្យអ្នករត់ជំហាន CI លើម៉ាស៊ីនផ្ទាល់ រួច push បើចង់។ ក្រោយនោះ <strong>Capstone (ជំពូក 18)</strong> អាចបន្ថែម CI workflow ពិត។ អ្នកស្គាល់រូបរាងហើយ។</p>
+<h3>ពិនិត្យខ្លួនឯង</h3>
+<ol>
+<li>ហេតុអ្វី build ម្តង រួច promote digest ដូចគ្នាឆ្លង staging និង production?</li>
+<li>ហេតុអ្វី <code>compose.prod.yaml</code> ប្រើ <code>image:</code> ជំនួស <code>build:</code>?</li>
+<li>ក្នុងប្លង់ Lab 12 TLS គួរចប់នៅណា?</li>
+</ol>
 <hr>
 
       </div>

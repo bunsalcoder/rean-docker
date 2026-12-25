@@ -127,7 +127,7 @@
 </tr>
 </tbody></table>
 <p>អ្នកអាចធ្វើ containerize ដោយមិនប្រើ Docker (Podman, containerd, nerdctl ជាដើម)។ ជាធម្មតារៀន Docker មុន ព្រោះជំហានច្បាស់ និងប្រព័ន្ធជុំវិញធំ។</p>
-<pre><code>  Concept: containerization
+<pre><code class="language-text">  Concept: containerization
        │
        ▼
   Standards: OCI image + runtime
@@ -202,7 +202,7 @@
 <p>គ្មាន cgroups, container មួយដែលរត់ហួសអាចស៊ីអស់ធនធាន host។ មានវា អ្នកអាចនិយាយថា «API នេះបាន RAM យ៉ាងច្រើន 512MB»។</p>
 <h4>Union filesystem / layers — «ថាសត្រូវបានសង់យ៉ាងដូចម្តេច?»</h4>
 <p>Images ជា <strong>layers</strong> ជង់គ្នា (អានបានតែ)។ ពេល container រត់ Docker បន្ថែម <strong>writable layer</strong> ស្តើងពីលើ៖</p>
-<pre><code>[ writable container layer ]  ← changes while running (unless volumes)
+<pre><code class="language-text">[ writable container layer ]  ← changes while running (unless volumes)
 [ image layer: your app ]
 [ image layer: npm deps ]
 [ image layer: base OS userland ]
@@ -221,7 +221,7 @@
 <li>រត់ Windows container kernel លើ Linux kernel (ឬផ្ទុយមកវិញ) មិនបាន ដោយគ្មាន virtualization នៅក្រោម (Docker Desktop ប្រើ VM តូចលើ Mac/Windows សម្រាប់ហេតុផលនេះ)។</li>
 </ul>
 <h3>គំរូលម្អិត៖ image ធៀប container (វដ្តជីវិត)</h3>
-<pre><code>Build time                         Run time
+<pre><code class="language-text">Build time                         Run time
 ─────────                          ────────
 Dockerfile  ──build──►  Image  ──run──►  Container (running)
                           │                 │
@@ -241,7 +241,7 @@ Dockerfile  ──build──►  Image  ──run──►  Container (running)
 <p>Image មួយ → containers ច្រើន (ដូច class មួយ → objects ច្រើន)។</p>
 <h3>Docker អនុវត្ត containerization យ៉ាងដូចម្តេច (stack សាមញ្ញ)</h3>
 <p>អ្នកវាយ <code>docker …</code>។ ជារួម៖</p>
-<pre><code>docker CLI  →  dockerd (Docker daemon)  →  containerd  →  runc  →  Linux namespaces/cgroups
+<pre><code class="language-text">docker CLI  →  dockerd (Docker daemon)  →  containerd  →  runc  →  Linux namespaces/cgroups
 </code></pre>
 <table>
 <thead>
@@ -444,6 +444,12 @@ docker run --rm -p 6379:6379 redis:7-alpine
 </tr>
 </tbody></table>
 <p><strong>ចំណុចចងចាំ៖</strong> Containerization = <strong>ខ្ចប់ + បំបែក + កំណត់ + ផ្ញើ</strong> លើ kernel រួម។ Docker គឺរបៀបដែលអ្នកនឹងអនុវត្តវា នៅសល់នៃ <code>rean-docker</code>។</p>
+<h3>ពិនិត្យខ្លួនឯង</h3>
+<ol>
+<li>ក្នុងមួយឃ្លា តើ containerization ខ្ចប់ និងបំបែកអ្វី?</li>
+<li>ហេតុអ្វី containers ស្រាលជាង VMs?</li>
+<li>បន្ទាប់ពី Lab 01 តើអ្នកបានឃើញ isolation ប្រភេទណា (process, files, network, memory)?</li>
+</ol>
 <hr>
 
       </div>

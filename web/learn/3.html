@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#f2f6fa" />
     <link rel="manifest" href="./site.webmanifest" />
     <title>Core mental model — rean-docker</title>
-    <meta name="description" content="A read-only template — like a class or a snapshot of a filesystem + metadata (default command, env, exposed ports)." />
+    <meta name="description" content="Memorize these four words, then keep them distinct while you type commands. Most later mistakes come from mixing them up: treating a container as if it were…" />
     <link rel="canonical" href="https://bunsalcoder.github.io/rean-docker/learn/3.html" />
     <link rel="alternate" hreflang="en" href="https://bunsalcoder.github.io/rean-docker/learn/3.html" />
     <link rel="alternate" hreflang="km" href="https://bunsalcoder.github.io/rean-docker/learn/3.km.html" />
@@ -17,12 +17,12 @@
     <meta property="og:site_name" content="rean-docker" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="Core mental model — rean-docker" />
-    <meta property="og:description" content="A read-only template — like a class or a snapshot of a filesystem + metadata (default command, env, exposed ports)." />
+    <meta property="og:description" content="Memorize these four words, then keep them distinct while you type commands. Most later mistakes come from mixing them up: treating a container as if it were…" />
     <meta property="og:url" content="https://bunsalcoder.github.io/rean-docker/learn/3.html" />
     <meta property="og:image" content="https://bunsalcoder.github.io/rean-docker/assets/img/hero-harbor.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Core mental model — rean-docker" />
-    <meta name="twitter:description" content="A read-only template — like a class or a snapshot of a filesystem + metadata (default command, env, exposed ports)." />
+    <meta name="twitter:description" content="Memorize these four words, then keep them distinct while you type commands. Most later mistakes come from mixing them up: treating a container as if it were…" />
     <meta name="twitter:image" content="https://bunsalcoder.github.io/rean-docker/assets/img/hero-harbor.jpg" />
     <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="./assets/img/favicon.ico" sizes="any" />
@@ -49,25 +49,62 @@
       </p>
       <p class="static-reader-hint">Checklists and progress sync in the interactive reader (and on this page when JavaScript is on).</p>
       <div class="md-body" data-checklist-scope="learn:3">
-<p>Memorize these four words:</p>
+<p>Memorize these four words, then keep them distinct while you type commands. Most later mistakes come from mixing them up: treating a container as if it were the image, or treating <code>localhost</code> as if every process shared one network.</p>
 <h3>Image</h3>
 <p>A <strong>read-only template</strong> — like a class or a snapshot of a filesystem + metadata (default command, env, exposed ports).</p>
 <p>Examples: <code>nginx:1.28-alpine</code>, <code>postgres:16</code>, <code>node:22-alpine</code>.</p>
+<p>An image does not “run.” It sits on disk until <code>docker run</code> or Compose <code>up</code> creates a container from it. Deleting a container does <strong>not</strong> delete the image.</p>
 <h3>Container</h3>
 <p>A <strong>running (or stopped) instance</strong> of an image — like an object created from a class.</p>
-<p>You can start many containers from one image.</p>
+<p>You can start many containers from one image. Each container gets a thin <strong>writable layer</strong>. Files you create inside that layer disappear when you <code>docker rm</code> the container, unless you mounted a volume (Chapter 8).</p>
+<p>A stopped container still exists (<code>docker ps -a</code>) until you remove it. Stop is not the same as delete.</p>
 <h3>Dockerfile</h3>
 <p>A <strong>recipe</strong> (text file) that tells Docker how to build an image, line by line.</p>
+<p>You do not need a Dockerfile to <em>run</em> someone else’s image (<code>nginx</code>, <code>redis</code>, <code>postgres</code>). You write a Dockerfile when you want <em>your</em> app packaged the same way on a laptop, in CI, and on a server.</p>
 <h3>Registry</h3>
 <p>A <strong>storage/server for images</strong>. Public default: <a href="https://hub.docker.com">Docker Hub</a>. Private options: GHCR, ECR, GCR, Harbor, etc.</p>
-<pre><code>Dockerfile  →  docker build  →  Image  →  docker run  →  Container
+<pre><code class="language-text">Dockerfile  →  docker build  →  Image  →  docker run  →  Container
                                     ↓
                               docker push/pull
                                     ↓
                                 Registry
 </code></pre>
+<p><code>docker pull</code> copies an image from a registry onto your machine. <code>docker push</code> uploads an image you built. Registries store images, not running processes.</p>
 <h3>Layers</h3>
 <p>Images are stacks of <strong>layers</strong>. Each Dockerfile instruction often creates a layer. Unchanged layers are <strong>cached</strong>, so rebuilds are fast when you order instructions wisely.</p>
+<p>Put rarely changing, expensive steps early (<code>COPY package.json</code> then <code>npm ci</code>) and frequently changing source late (<code>COPY . .</code>). Chapter 7 shows that cache-friendly order.</p>
+<h3>How the four words connect</h3>
+<table>
+<thead>
+<tr>
+<th>You want to…</th>
+<th>You use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Package your app</td>
+<td>Dockerfile + <code>docker build</code></td>
+</tr>
+<tr>
+<td>Start a process from an image</td>
+<td><code>docker run</code> or Compose</td>
+</tr>
+<tr>
+<td>Share that image</td>
+<td>Registry <code>push</code> / <code>pull</code></td>
+</tr>
+<tr>
+<td>Keep files after <code>docker rm</code></td>
+<td>A volume (Chapter 8), not the container writable layer</td>
+</tr>
+</tbody></table>
+<h3>Check yourself</h3>
+<ol>
+<li>After <code>docker rm</code>, is the image gone too?</li>
+<li>Why can two containers start from one <code>nginx:1.28-alpine</code> image?</li>
+<li>What does a registry store: running processes, or images?</li>
+</ol>
+<p>Chapter 4 installs Docker. Labs start after the engine works: Lab 01 with Chapter 2, then Lab 02 with Chapter 5.</p>
 <hr>
 
       </div>
